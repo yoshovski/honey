@@ -25,7 +25,7 @@ export function onThemeChange(config) {
 // Open apps in new tab
 export function onNewTabChange(config) {
 	let openNewTab = config.get("open_new_tab")
-	let appList = document.querySelector("#app-list").children
+	let appList = document.querySelectorAll('#app-list a, [data-launch]')
 
 	for (let app of appList) {
 		if (openNewTab) app.setAttribute("target", "_blank")

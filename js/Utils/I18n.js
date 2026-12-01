@@ -11,6 +11,7 @@ export default class I18n {
       if (!res.ok) throw new Error('not found')
       this.translations = await res.json()
       this.lang = lang
+      document.documentElement.lang = lang
       localStorage.setItem('lang', lang)
       this.apply()
   try { window.dispatchEvent(new CustomEvent('langchange', { detail: { lang } })) } catch (e) {}

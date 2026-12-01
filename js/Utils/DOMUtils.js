@@ -1,4 +1,8 @@
 export function showPage(target) {
+  if (target === 'more' && window.app?.drawer?.library) {
+    window.app.drawer.library.settings()
+    return
+  }
 	let bg = document.querySelector("#background").classList
 	if (target == "home") bg.add("scaled")
 	else bg.remove("scaled")

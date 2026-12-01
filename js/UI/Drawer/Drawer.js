@@ -1,5 +1,7 @@
 import App from "../../App";
-import PingService from "../../Utils/PingService";
+import showAvailability from "../../Utils/PingService";
+
+import Library from "../Library/Library"
 
 export default class Drawer {
 	constructor() {
@@ -17,7 +19,12 @@ export default class Drawer {
 	}
 
 	importApps() {
-		let apps = this.config.getServices()
+		if (this.config.config.library?.portal?.enabled) {
+            if (!this.library) this.library = new Library(this.config)
+            this.library.refresh()
+            return
+        }
+        let apps = this.config.getServices()
 		let enablePingDots = this.config.get("ping_dots")
 		let openNewTab = this.config.get("open_new_tab")
 		let applist = document.querySelector("#app-list")
@@ -42,16 +49,7 @@ export default class Drawer {
 						<div class="desc">${desc}</div>
 					</div>`
 
-			if (enablePingDots) {
-				a.classList.add("pingdot")
-				PingService(app.href, status => {
-					if (!status) return
-					let resp = "down"
-					if (status >= 200 && status < 400) resp = "up"
-					else if (status >= 400) resp = "error"
-					a.classList.add(resp)
-				})
-			}
+			if (enablePingDots) showAvailability(a, app.healthUrl)
 
 			applist.appendChild(a)
 		}
@@ -71,16 +69,7 @@ export default class Drawer {
 					<div class="desc">${g.desc}</div>
 				</div>`
 
-			if (enablePingDots) {
-				a.classList.add("pingdot")
-				PingService(g.href, status => {
-					if (!status) return
-					let resp = "down"
-					if (status >= 200 && status < 400) resp = "up"
-					else if (status >= 400) resp = "error"
-					a.classList.add(resp)
-				})
-			}
+			if (enablePingDots) showAvailability(a, g.healthUrl)
 
 			if (adminList) adminList.appendChild(a)
 		}

@@ -1,3 +1,20 @@
+export async function loadConfigForLang(lang) {
+  const load = language => fetch('/config/config.' + encodeURIComponent(language) + '.json', {cache: 'no-store'})
+  let response = await load(lang)
+  if (response.status === 404 && lang !== 'en') response = await load('en')
+  if (response.status === 404) response = await fetch('/config/config.json', {cache: 'no-store'})
+  if (!response.ok) throw Object.assign(Error('Configuration unavailable'), {status: response.status})
+  if (response.redirected && response.headers.get('content-type')?.includes('text/html')) {
+    throw Object.assign(Error('Sign in to Honey'), {status: 401})
+  }
+  return response.json()
+}
+
+export function restartSession() {
+  document.body.replaceChildren()
+  location.replace(location.pathname)
+}
+
 export default class Config {
 
 	// Initialization & localStorage availability check

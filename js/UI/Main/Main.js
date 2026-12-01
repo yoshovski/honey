@@ -18,6 +18,7 @@ export default class Main {
 		this.backgrounds = document.querySelector("#background")
 		for (let i = 0; i < 2; i++) {
 			let img = document.createElement("img")
+			img.alt = ""
 			img.classList.add("notloaded")
 			img.addEventListener("load", () => {
 				img.classList.remove("notloaded")
