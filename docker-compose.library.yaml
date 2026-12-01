@@ -1,0 +1,12 @@
+# Optional overlay for the authenticated stack. The host directory must
+# already contain catalog.json and be writable for saves and account shelves.
+services:
+  honey:
+    environment:
+      HONEY_LIBRARY_FILE: /var/lib/honey/catalog.json
+    volumes:
+      - type: bind
+        source: ${HONEY_LIBRARY_DIR:-./honey-data}
+        target: /var/lib/honey
+        bind:
+          create_host_path: false

@@ -1,6 +1,8 @@
 import App from "../../App";
 import PingService from "../../Utils/PingService";
 
+import Library from "../Library/Library"
+
 export default class Drawer {
 	constructor() {
 		this.app = new App()
@@ -17,7 +19,12 @@ export default class Drawer {
 	}
 
 	importApps() {
-		let apps = this.config.getServices()
+		if (this.config.config.library?.portal?.enabled) {
+            if (!this.library) this.library = new Library(this.config)
+            this.library.refresh()
+            return
+        }
+        let apps = this.config.getServices()
 		let enablePingDots = this.config.get("ping_dots")
 		let openNewTab = this.config.get("open_new_tab")
 		let applist = document.querySelector("#app-list")

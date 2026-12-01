@@ -110,6 +110,18 @@ Example:
 ```
 
 
+## Personal Home and service catalog
+
+The optional Library gives signed-in users a personal Home and a searchable Directory. Catalogs can group destinations by environment, attach resources to workspaces, and curate an AI view. Sharing a destination pins its app on the recipient’s Home. Multiple shared links in one app produce a single tile, and each user can unpin it.
+
+Preview Home on [desktop](docs/images/library-desktop.jpg) and [mobile](docs/images/library-mobile.jpg).
+
+1. Configure the authenticated Honey service described below.
+2. Put your private `catalog.json` in a persistent directory outside the web root. An [example catalog](examples/catalog.example.json) shows the required structure and uses placeholder addresses. Use your actual OIDC role names in the catalog.
+3. Mount the directory read/write into Honey and set `HONEY_LIBRARY_FILE` to the absolute **container** path of the catalog. The optional [Compose overlay](docker-compose.library.yaml) uses `/var/lib/honey/catalog.json` and accepts the **host** directory in `HONEY_LIBRARY_DIR`.
+
+The server stores per-account pin preferences next to the catalog and saves changes by atomic file replacement. Back up the entire directory, including pin files and any private artwork, before replacing an existing catalog or moving the service. Keep the existing dashboard config mount and OIDC issuer. Verify access by signing in as a recipient after sharing a single destination.
+
 ## 🔐 Sign-in, roles and the Jarvis widget
 
 honey ships a small Node server (`server.mjs`, no dependencies) instead of `vite preview`. Without any setting it
