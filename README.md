@@ -122,6 +122,8 @@ Preview Home on [desktop](docs/images/library-desktop.jpg) and [mobile](docs/ima
 
 The server stores per-account pin preferences next to the catalog and saves changes by atomic file replacement. Back up the entire directory, including pin files and any private artwork, before replacing an existing catalog or moving the service. Keep the existing dashboard config mount and OIDC issuer. Verify access by signing in as a recipient after sharing a single destination.
 
+Honey reads roles from the exact claim named by `OIDC_ROLES_CLAIM`. The default matches the generic Zitadel project role scope in the supplied Compose stack. If your issuer sends a project-specific claim, set this variable to Honey’s project claim, for example `urn:zitadel:iam:org:project:<project-id>:roles`. An account without the configured claim receives no role-based grants. Individual catalog grants use the OIDC subject.
+
 ## 🔐 Sign-in, roles and the Jarvis widget
 
 honey ships a small Node server (`server.mjs`, no dependencies) instead of `vite preview`. Without any setting it

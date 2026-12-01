@@ -1,5 +1,5 @@
 import App from "../../App";
-import PingService from "../../Utils/PingService";
+import showAvailability from "../../Utils/PingService";
 
 import Library from "../Library/Library"
 
@@ -49,16 +49,7 @@ export default class Drawer {
 						<div class="desc">${desc}</div>
 					</div>`
 
-			if (enablePingDots) {
-				a.classList.add("pingdot")
-				PingService(app.href, status => {
-					if (!status) return
-					let resp = "down"
-					if (status >= 200 && status < 400) resp = "up"
-					else if (status >= 400) resp = "error"
-					a.classList.add(resp)
-				})
-			}
+			if (enablePingDots) showAvailability(a, app.healthUrl)
 
 			applist.appendChild(a)
 		}
@@ -78,16 +69,7 @@ export default class Drawer {
 					<div class="desc">${g.desc}</div>
 				</div>`
 
-			if (enablePingDots) {
-				a.classList.add("pingdot")
-				PingService(g.href, status => {
-					if (!status) return
-					let resp = "down"
-					if (status >= 200 && status < 400) resp = "up"
-					else if (status >= 400) resp = "error"
-					a.classList.add(resp)
-				})
-			}
+			if (enablePingDots) showAvailability(a, g.healthUrl)
 
 			if (adminList) adminList.appendChild(a)
 		}
