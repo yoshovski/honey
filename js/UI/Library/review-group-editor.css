@@ -1,0 +1,10 @@
+.group-metadata-form { display: grid; gap: 16px; color: var(--yc-ink); padding: 2px; }
+.group-edit-field { display: grid; gap: 6px; }
+.group-metadata-form label { font-size: 13px; font-weight: 650; }
+.group-metadata-form :is(input, select) { width: 100%; min-width: 0; min-height: 46px; padding: 9px 13px; border: 1px solid color-mix(in srgb,currentColor 24%,transparent); border-radius: 12px; color: inherit; background: var(--yc-card); font: 500 16px/1.35 'Instrument Sans',system-ui,sans-serif; }
+.group-metadata-form [role=alert] { font-size: 13px; color: var(--yc-ink); }
+.group-metadata-form [role=alert]:empty { display: none; }
+.group-edit-actions { display: flex; justify-content: flex-end; gap: 8px; flex-wrap: wrap; }
+.group-edit-actions button { min-height: 44px; padding: 8px 14px; border-radius: 14px; background: var(--yc-subtle); color: inherit; font-weight: 650; }
+.group-edit-actions .group-save { background: #294d3a; color: white; }
+.group-edit-actions .group-save:disabled { opacity: .65; }
