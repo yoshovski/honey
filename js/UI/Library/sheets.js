@@ -14,6 +14,7 @@ export function renderLaunch(ctx, row, innerHtml, cls = '', ariaLabel = '') {
     '" href="' +
     esc(row.href) +
     '"' +
+    (typeof row.healthUrl === 'string' && row.healthUrl ? ' data-health-url="' + esc(row.healthUrl) + '"' : '') +
     (newTab ? ' target="_blank" rel="noopener noreferrer"' : '') +
     (ariaLabel ? ' aria-label="' + esc(ariaLabel) + '"' : '') +
     '>' +

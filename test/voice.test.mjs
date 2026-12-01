@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { connect } from 'node:net'
 import { createHash } from 'node:crypto'
+import { once } from 'node:events'
 import { voiceUpgrade } from '../server.mjs'
 
 const ADMIN = { name: 'Stefan Y', email: 's@example.com', roles: ['admin'] }
@@ -83,4 +84,33 @@ test('upstream refusal becomes an HTTP error before upgrade', async t => {
   const h = handshake(port)
   assert.match((await h.response).toString(), /503 Rejected/)
   h.socket.destroy()
+})
+
+test('voice closes the client and upstream at token expiry or the one-hour maximum', async t => {
+  const hour = 60 * 60 * 1000
+  for (const [label, tokenLifetime, limit] of [['short session', 30000, 30000], ['long session', 2 * hour, hour]]) {
+    await t.test(label, {timeout:3000}, async t => {
+      t.mock.timers.enable({apis:['Date','setTimeout'], now:Date.now()})
+      const upstream = createServer()
+      const upstreamClosed = new Promise(resolve => upstream.once('upgrade', (_req, socket) => {
+        socket.on('end', () => socket.end())
+        socket.once('close', resolve)
+        socket.write('HTTP/1.1 101 Switching Protocols\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n')
+      }))
+      const upstreamPort = await listen(upstream,t)
+      const honey = createServer()
+      honey.on('upgrade', voiceUpgrade({
+        userResolver:async () => ({...ADMIN, sessionExpiresAt:Date.now() + tokenLifetime}),
+        rolesResolver:async () => ['admin'], jarvisUrl:'http://127.0.0.1:' + upstreamPort,
+        jarvisToken:'test-widget', publicUrl:'https://cloud.example.com',
+      }))
+      const {socket,response} = handshake(await listen(honey,t))
+      const clientClosed = once(socket,'close')
+      assert.match((await response).toString(), /101 Switching Protocols/)
+      t.mock.timers.tick(limit - 1)
+      assert.equal(socket.destroyed,false)
+      t.mock.timers.tick(1)
+      await Promise.all([clientClosed,upstreamClosed])
+    })
+  }
 })

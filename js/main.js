@@ -1,4 +1,4 @@
-import Config, { loadConfigForLang } from './Utils/Config'
+import Config, { loadConfigForLang, restartSession } from './Utils/Config'
 import App from "./App"
 import I18n from "./Utils/I18n"
 import { initUser, loadJarvis } from "./UI/User/User"
@@ -25,7 +25,8 @@ window.addEventListener("DOMContentLoaded", async () => {
     } catch (error) {
       if (request !== bootRequest) return
       if (window.app) {
-        location.reload()
+        if (error.status === 401 || error.status === 403) restartSession()
+        else location.reload()
         return
       }
       const message = document.createElement('p')
@@ -49,7 +50,7 @@ window.addEventListener("DOMContentLoaded", async () => {
     if (previous && (previous.user?.email !== cfg.user?.email ||
       JSON.stringify(previous.user?.roles) !== JSON.stringify(cfg.user?.roles) ||
       Boolean(previous.library?.portal?.enabled) !== Boolean(cfg.library?.portal?.enabled))) {
-      location.reload()
+      restartSession()
       return
     }
 		initUser(cfg)

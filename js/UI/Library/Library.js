@@ -7,8 +7,8 @@ import { applyPreference } from './preferences'
 import { onThemeChange } from '../More/Settings/events'
 import { linkUrl } from '../../../lib/catalog-options.mjs'
 import { legacyReviewCategory, resolveReviewProject } from '../../../lib/review-taxonomy.mjs'
-import PingService from '../../Utils/PingService'
-import { loadConfigForLang } from '../../Utils/Config'
+import showAvailability from '../../Utils/PingService'
+import { loadConfigForLang, restartSession } from '../../Utils/Config'
 import { appMark, buildPortalState, detectPastedUrl, searchCatalog } from './model'
 import { renderDirectory } from './review-directory'
 import { hasAiContent, renderReviewAI } from './review-ai'
@@ -45,6 +45,13 @@ function canTransitionDisplay() {
 
 function supportsTopLayerExit() {
   return Boolean(window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay())
+}
+
+function retainFormChoices(form, updatedForm, selector) {
+  const allowed = new Set([...updatedForm.querySelectorAll(selector)].map(control => control.value))
+  for (const control of form.querySelectorAll(selector)) {
+    if (!allowed.has(control.value)) (control.closest('.check') || control).remove()
+  }
 }
 
 export default class Library {
@@ -140,10 +147,6 @@ export default class Library {
   reloadCatalog(background = false) {
     // Share, pin and background reads use the same queue so an older response cannot replace a newer catalog.
     const read = async () => {
-      if (background && this.dialog.open) {
-        this.refreshAfterClose = true
-        return
-      }
       const current = this.cfg
       const locale = this.locale
       let next
@@ -151,19 +154,16 @@ export default class Library {
         next = await loadConfigForLang(locale)
       } catch (error) {
         if (error.status === 401 || error.status === 403) {
-          location.reload()
+          restartSession()
           return
         }
         throw Error(t('Reload Honey to see the latest catalog.', 'Ricarica Honey per aggiornare il catalogo.'))
       }
       // Changing language can replace the app-wide configuration independently.
       if (locale !== this.locale || current !== this.cfg) return
-      if (next.user?.email !== current.user?.email || JSON.stringify(next.user?.roles) !== JSON.stringify(current.user?.roles)) {
-        location.reload()
-        return
-      }
-      if (background && this.dialog.open) {
-        this.refreshAfterClose = true
+      if (next.user?.email !== current.user?.email || JSON.stringify(next.user?.roles) !== JSON.stringify(current.user?.roles) ||
+          current.library?.manage !== next.library?.manage || !next.library?.portal?.enabled) {
+        restartSession()
         return
       }
       if (background && JSON.stringify(current) === JSON.stringify(next)) return
@@ -175,7 +175,65 @@ export default class Library {
     return pending
   }
 
+  refreshOpenSheet(previous, previousGroup) {
+    const form = this.dialog.querySelector('form')
+    if (this.dialog.querySelector('.service-inspector') && this.groups.has(this.activeGroup)) {
+      this.inspect(this.activeGroup, this.activeEnvironment)
+      return
+    }
+    if (this.dialog.querySelector('.ws-preferences')) return
+    if (form && this.admin) {
+      if (form.matches('.add-link-form')) {
+        const template = document.createElement('template')
+        template.innerHTML = addLinkForm(this, '')
+        for (const select of form.querySelectorAll('select')) {
+          retainFormChoices(form, template.content, 'select[name="' + select.name + '"] option')
+        }
+        syncAddLinkForm(this, form)
+        return
+      }
+      if (form.matches('.group-metadata-form') && this.groups.has(form.dataset.group)) return
+      const sharing = form.matches('.share-form')
+      const row = this.cfg.services.find(item => item.id === (sharing ? this.sharing : this.editing)?.id)
+      if (row && form.matches('.lib-editor')) {
+        const allowedRoles = new Set((this.cfg.library.audiences || []).map(role => role.role))
+        for (const input of form.querySelectorAll('input[name="audiences"]')) {
+          if (!allowedRoles.has(input.value)) input.closest('label').remove()
+        }
+        if (!sharing) {
+          const template = document.createElement('template')
+          template.innerHTML = destinationForm(this, row, row.group)
+          for (const selector of ['#honey-groups option', 'select[name="node"] option', 'input[name="projects"]']) {
+            retainFormChoices(form, template.content, selector)
+          }
+          if (previousGroup && !this.groups.has(previousGroup)) {
+            form.elements.group.value = ''
+            this.syncAppFields(form)
+          }
+        }
+        return
+      }
+    } else if (!this.dialog.querySelector('.service-inspector') &&
+        JSON.stringify([previous.services, previous.gear, previous.library.archived]) ===
+        JSON.stringify([this.cfg.services, this.cfg.gear, this.cfg.library.archived])) return
+
+    // Discard the old sheet immediately when its source record or inventory is no longer current.
+    this.dialog.close()
+    this.dialog.replaceChildren()
+    this.editing = this.sharing = null
+    this.activeGroup = ''
+    this.dirty = false
+    this.syncUrl()
+  }
+
   refresh(preserveSearchFocus = false) {
+    // Language changes and explicit saves also replace the whole configuration.
+    const previous = this.renderedCatalog
+    const sheetChanged = this.dialog.open && previous && previous !== this.cfg
+    const groupField = sheetChanged && this.dialog.querySelector('input[name="group"]')
+    const enteredGroup = groupField && this.resolveGroupField(groupField.value)
+    const previousGroup = enteredGroup && this.groups.has(enteredGroup) ? enteredGroup : null
+    this.renderedCatalog = this.cfg
     this.groups = new Map()
     for (const row of this.cfg.services || []) {
       if (!this.groups.has(row.group)) this.groups.set(row.group, [])
@@ -229,7 +287,7 @@ export default class Library {
     this.render(preserveSearchFocus)
     if (this.dialog.open && this.dialog.querySelector('.ws-preferences')) {
       this.settings()
-    }
+    } else if (sheetChanged) this.refreshOpenSheet(previous, previousGroup)
   }
 
   syncUrl(appParam = '', environment = null) {
@@ -240,9 +298,9 @@ export default class Library {
       ['scope', !this.project && this.scope !== 'home' ? this.scope : ''],
       ['category', !this.project ? this.category : ''],
       ['app', appParam],
-      ['q', this.query],
     ]
-    for (const obsolete of ['design', 'preview', 'view', 'sort']) url.searchParams.delete(obsolete)
+    // An inbound search bookmark can start a search. Subsequent search and capture drafts stay in memory.
+    for (const obsolete of ['q', 'design', 'preview', 'view', 'sort']) url.searchParams.delete(obsolete)
     for (const [k, v] of pairs) {
       if (v) url.searchParams.set(k, v)
       else url.searchParams.delete(k)
@@ -290,6 +348,12 @@ export default class Library {
 
     this.state = buildPortalState(this.cfg, this.pins, this.locale, 'self', true)
     this.workSet = readWorkSet(this)
+    if ((this.project && !resolveReviewProject(this.state.projects, this.project)) ||
+        (this.category && !this.state.categories.some(item => item.key === this.category))) {
+      this.project = ''
+      this.category = ''
+      this.syncUrl()
+    }
     if (this.design === 'ai' && !hasAiContent(this.state)) {
       this.design = 'home'
       this.query = ''
@@ -327,11 +391,7 @@ export default class Library {
     }
 
     if (this.config.get('ping_dots')) {
-      for (const a of this.mount.querySelectorAll('a[data-launch]')) {
-        PingService(a.href, (status) => {
-          if (status && a.isConnected) a.classList.add(status < 400 ? 'ping-up' : 'ping-error')
-        })
-      }
+      for (const a of this.mount.querySelectorAll('a[data-health-url]')) showAvailability(a, a.dataset.healthUrl)
     }
   }
 
@@ -658,15 +718,18 @@ export default class Library {
     }
     window.addEventListener('pageshow', event => { if (event.persisted) refreshCatalog() })
     this.dialog.addEventListener('close', () => {
-      if (!this.refreshAfterClose) return
-      this.refreshAfterClose = false
-      refreshCatalog()
+      if (this.dialog.open) return
+      this.dialog.replaceChildren()
+      this.editing = this.sharing = null
+      this.formGroup = ''
+      this.originalLinkFields = null
+      this.syncUrl()
     })
-    const returningHome = () => {
-      if (!this.initialRoute && this.design === 'home' && document.visibilityState === 'visible') refreshCatalog()
+    const returningToLibrary = () => {
+      if (!this.initialRoute && document.visibilityState === 'visible') refreshCatalog()
     }
-    window.addEventListener('focus', returningHome)
-    document.addEventListener('visibilitychange', returningHome)
+    window.addEventListener('focus', returningToLibrary)
+    document.addEventListener('visibilitychange', returningToLibrary)
     for (const root of [this.page, this.dialog]) {
       root.addEventListener('click', (e) => {
         const el = e.target.closest('[data-action]')
@@ -678,7 +741,6 @@ export default class Library {
     this.page.addEventListener('input', (e) => {
       if (e.target.matches('[data-search-input]')) {
         this.query = e.target.value
-        this.syncUrl()
         this.render(true)
       }
     })

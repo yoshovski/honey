@@ -88,7 +88,7 @@ export async function verifyIdToken(token, now = Date.now(), keyLoader = loadKey
 		claims = JSON.parse(b64(parts[1]).toString('utf8'))
 	} catch { return null }
 	const algs = { RS256: ['sha256', {}], RS384: ['sha384', {}], RS512: ['sha512', {}], ES256: ['sha256', { dsaEncoding: 'ieee-p1363' }] }
-	if (!algs[header.alg]) return null
+	if (!header || !claims || !Object.hasOwn(algs, header.alg)) return null
 	await keyLoader()
 	let jwk = keys().get(header.kid)
 	if (!jwk) { await keyLoader(true); jwk = keys().get(header.kid) }
@@ -98,16 +98,14 @@ export async function verifyIdToken(token, now = Date.now(), keyLoader = loadKey
 	if (!ok) return null
 	const aud = [].concat(claims.aud || [])
 	if (String(claims.iss || '').replace(/\/+$/, '') !== ISSUER || !aud.includes(CLIENT_ID)) return null
-	if (!claims.exp || claims.exp * 1000 < now - 60e3 || (claims.nbf && claims.nbf * 1000 > now + 60e3)) return null
+	if ((aud.length > 1 || claims.azp !== undefined) && claims.azp !== CLIENT_ID) return null
+	if (!Number.isFinite(claims.exp) || claims.exp * 1000 < now - 60e3) return null
+	if (claims.nbf !== undefined && (!Number.isFinite(claims.nbf) || claims.nbf * 1000 > now + 60e3)) return null
 	return claims
 }
 
 export function rolesOf(claims, claim = ROLES_CLAIM) {
-	let v = claims[claim]
-	if (v === undefined) {            // project-specific variant: urn:zitadel:iam:org:project:<id>:roles
-		const k = Object.keys(claims).find((x) => /^urn:zitadel:iam:org:project:(\d+:)?roles$/.test(x))
-		v = k ? claims[k] : undefined
-	}
+	const v = Object.hasOwn(claims, claim) ? claims[claim] : undefined
 	const list = Array.isArray(v) ? v : typeof v === 'string' ? v.split(',') : v && typeof v === 'object' ? Object.keys(v) : []
 	return [...new Set(list.map((r) => String(r).trim().toLowerCase()).filter(Boolean))].sort()
 }
@@ -129,6 +127,7 @@ async function userOf(req) {
 		name: claims.name || claims.given_name || claims.preferred_username || claims.email || 'You',
 		email: claims.email || claims.preferred_username || claims.sub,
 		sub: claims.sub,
+		sessionExpiresAt: claims.exp * 1000,
 		roles: rolesOf(claims),
 	}
 }
@@ -167,12 +166,28 @@ async function jarvisRoles() {
 	} catch { return ['admin'] }
 }
 
-async function proxyJarvis(req, res, path, user) {
+function widgetOriginMatches(req, publicUrl) {
+	try {
+		let base = publicUrl
+		if (!base) {
+			const host = req.headers.host || ''
+			if (!['127.0.0.1', '::1', '::ffff:127.0.0.1'].includes(req.socket.localAddress)) return false
+			if (!/^(?:localhost|127\.0\.0\.1|\[::1\])(?::\d+)?$/i.test(host)) return false
+			base = (req.socket.encrypted ? 'https://' : 'http://') + host
+		}
+		const expected = new URL(base)
+		return ['https:', 'http:'].includes(expected.protocol) && req.headers.origin === expected.origin
+	} catch { return false }
+}
+
+async function proxyJarvis(req, res, path) {
 	if (!JARVIS_URL || !JARVIS_TOKEN) return send(res, 404, { error: 'Jarvis is not configured' })
+	if (!JARVIS_PATHS.has(path) || !['GET', 'POST'].includes(req.method)) return send(res, 404, { error: 'not found' })
+	if (req.method === 'POST' && !widgetOriginMatches(req, PUBLIC_URL)) return send(res, 403, { error: 'Invalid widget origin' })
+	if (Number(req.headers['content-length'] || 0) > MAX_BODY) return send(res, 413, { error: 'too large' })
+	const user = await userOf(req)
 	if (!user) return send(res, 401, { error: 'signed out' })
 	if (!allowed(await jarvisRoles(), user)) return send(res, 403, { error: "Jarvis isn't enabled for your account." })
-	if (!JARVIS_PATHS.has(path) || !['GET', 'POST'].includes(req.method)) return send(res, 404, { error: 'not found' })
-	if (Number(req.headers['content-length'] || 0) > MAX_BODY) return send(res, 413, { error: 'too large' })
 	const target = new URL(`${JARVIS_URL}/widget/${path}`)
 	const headers = {
 		authorization: `Bearer ${JARVIS_TOKEN}`,
@@ -184,8 +199,10 @@ async function proxyJarvis(req, res, path, user) {
 	if (req.headers['content-type']) headers['content-type'] = req.headers['content-type']
 	if (req.headers['content-length']) headers['content-length'] = req.headers['content-length']
 	const up = (target.protocol === 'https:' ? httpsRequest : httpRequest)(target, { method: req.method, headers }, (r) => {
-		const keep = ['content-type', 'cache-control', 'x-jarvis-voice', 'content-length']
+		const keep = ['content-type', 'x-jarvis-voice', 'content-length']
 		const h = Object.fromEntries(keep.filter((k) => r.headers[k]).map((k) => [k, r.headers[k]]))
+		h['cache-control'] = 'private, no-store'
+		h.vary = 'authorization'
 		if (String(r.headers['content-type'] || '').startsWith('text/event-stream')) h['x-accel-buffering'] = 'no'
 		res.writeHead(r.statusCode || 502, h)
 		r.pipe(res)
@@ -210,22 +227,33 @@ async function proxyJarvis(req, res, path, user) {
 export function voiceUpgrade({ userResolver = userOf, rolesResolver = jarvisRoles,
 	jarvisUrl = JARVIS_URL, jarvisToken = JARVIS_TOKEN, publicUrl = PUBLIC_URL } = {}) {
 	return async (req, socket, head) => {
-		const reject = (code) => { socket.end(`HTTP/1.1 ${code} Rejected\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`) }
-		let upstream, peer
-		const cleanup = () => { upstream?.destroy(); peer?.destroy(); socket.destroy() }
+		let upstream, peer, lifetime
+		const reject = (code) => {
+			clearTimeout(lifetime)
+			if (peer) return cleanup()
+			if (!socket.destroyed && !socket.writableEnded) socket.end(`HTTP/1.1 ${code} Rejected\r\nConnection: close\r\nContent-Length: 0\r\n\r\n`)
+		}
+		const cleanup = () => {
+			clearTimeout(lifetime)
+			upstream?.destroy()
+			peer?.destroy()
+			socket.destroy()
+		}
 		socket.on('error', cleanup)
-		socket.once('close', () => { upstream?.destroy(); peer?.destroy() })
+		socket.once('close', cleanup)
 		try {
 			const url = new URL(req.url, 'http://honey')
 			if (url.pathname !== '/jarvis-api/voice' || req.method !== 'GET' || String(req.headers.upgrade).toLowerCase() !== 'websocket') return reject(404)
 			if (!jarvisUrl || !jarvisToken) return reject(404)
 			// Cookies authenticate WebSockets: Origin must match the dashboard to block cross-site calls.
-			const origin = new URL(req.headers.origin || 'invalid:')
-			if (!['http:', 'https:'].includes(origin.protocol) ||
-				(publicUrl ? origin.origin !== new URL(publicUrl).origin : origin.host !== req.headers.host)) return reject(403)
+			if (!widgetOriginMatches(req, publicUrl)) return reject(403)
 			const user = await userResolver(req)
 			if (!user) return reject(401)
 			if (!allowed(await rolesResolver(), user)) return reject(403)
+			if (socket.destroyed) return
+			const maximumLifetime = 60 * 60 * 1000
+			const duration = user.sessionExpiresAt == null ? maximumLifetime : Math.min(maximumLifetime, user.sessionExpiresAt - Date.now())
+			if (!Number.isFinite(duration) || duration <= 0) return reject(401)
 			const conv = url.searchParams.get('conversation_id') || ''
 			if (!/^[A-Za-z0-9_-]{1,64}$/.test(conv)) return reject(400)
 			const target = new URL(`${jarvisUrl}/widget/voice`)
@@ -236,6 +264,8 @@ export function voiceUpgrade({ userResolver = userOf, rolesResolver = jarvisRole
 				'x-jarvis-name': encodeURIComponent(user.name), 'x-jarvis-roles': user.roles.join(',') }
 			// Extensions are deliberately omitted: passthrough PCM requires no compression negotiation.
 			upstream = (target.protocol === 'https:' ? httpsRequest : httpRequest)(target, { headers })
+			lifetime = setTimeout(cleanup, duration)
+			lifetime.unref()
 			upstream.setTimeout(5000, cleanup)
 			upstream.on('upgrade', (reply, upstreamSocket, upstreamHead) => {
 				peer = upstreamSocket
@@ -286,6 +316,10 @@ async function serveFile(req, res, path, cache, root = ROOT) {
     const headers = { 'content-type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream',
       'content-length': s.size, 'cache-control': cache, 'x-content-type-options':'nosniff' }
     if (imagePath.test(file)) headers['content-security-policy'] = "default-src 'none'; style-src 'unsafe-inline'; sandbox"
+    if (root === ROOT && file === join(base, 'index.html')) {
+      headers['content-security-policy'] = "frame-ancestors 'none'"
+      headers['x-frame-options'] = 'DENY'
+    }
     if (cache === 'private, no-store') headers.vary = 'authorization'
     const data = req.method === 'HEAD' ? undefined : await readFile(file)
     res.writeHead(200, headers)
@@ -329,8 +363,15 @@ async function validateRuntime() {
   await access(dirname(libraryPath), constants.W_OK)
 }
 
-const visibleLibraryRows = (catalog, user) => catalog.services.filter(row => !row.archived && user &&
-  (allowed(row.roles, user) || (user.sub && Array.isArray(row.people) && row.people.includes(user.sub))))
+function visibleLibraryRows(catalog, user) {
+  if (!user) return []
+  return catalog.services.filter(row => {
+    if (row.archived) return false
+    if (row.people?.includes(user.sub)) return true
+    if (row.roles?.length) return allowed(row.roles, user)
+    return !row.people?.length
+  })
+}
 
 function pinPath(user) {
   const account = ISSUER ? user?.sub : user?.email
@@ -412,6 +453,12 @@ async function libraryEndpoint(req, res, kind, url) {
   return job
 }
 
+const sharedRowFields = [
+  'id', 'group', 'name', 'name_it', 'alias', 'aliases', 'desc', 'desc_it', 'kind', 'href', 'healthUrl',
+  'icon', 'mark', 'env', 'node', 'network', 'login', 'cat', 'note', 'owner', 'actionMode',
+  'primary', 'projects', 'projectInfo', 'revision', 'source',
+]
+
 export function libraryConfig(cfg, catalog, user, savedPins = null) {
   const admin = Boolean(user && user.roles.includes('admin'))
   const visible = visibleLibraryRows(catalog, user)
@@ -423,15 +470,16 @@ export function libraryConfig(cfg, catalog, user, savedPins = null) {
   }
   const records = visible.map(({roles, people, pinOrder, sharePinGrants, ...row}) => {
     if (admin) return { ...row, ...(pinOrder && {pinOrder}), audiences: roles?.map(role => role.toLowerCase()), people: people || [] }
+    const shared = Object.fromEntries(sharedRowFields.filter(key => Object.hasOwn(row, key)).map(key => [key, row[key]]))
     const mine = Object.entries(pinOrder || {}).filter(([key]) => key === profile || user.roles.includes(key))
     if (row.projectInfo) {
-      row.projectInfo = Object.fromEntries((row.projects || []).filter(key => Array.isArray(row.projectInfo[key])).map(key => {
+      shared.projectInfo = Object.fromEntries((row.projects || []).filter(key => Array.isArray(row.projectInfo[key])).map(key => {
         const info = row.projectInfo[key].slice(0,5)
         if (info[3] && !visibleProjectGroups.get(key)?.has(info[3])) info[3] = ''
         return [key, info]
       }))
     }
-    return mine.length ? { ...row, pinOrder: Object.fromEntries(mine) } : row
+    return mine.length ? { ...shared, pinOrder: Object.fromEntries(mine) } : shared
   })
   const out = filterConfig({ui:cfg.ui || {}, strings:cfg.strings, auth:cfg.auth, jarvis:cfg.jarvis,
     services: records, gear: admin ? catalog.gear : []}, user || null)
@@ -509,7 +557,7 @@ const server = createServer(async (req, res) => {
 		const libraryRoute = /^\/api\/library\/(destination|group|pins)$/.exec(path)
     if (libraryRoute) return await libraryEndpoint(req, res, libraryRoute[1], url)
 		if (path === '/healthz') return send(res, 200, 'ok')
-		if (path.startsWith('/jarvis-api/')) return proxyJarvis(req, res, path.slice('/jarvis-api/'.length), await userOf(req))
+		if (path.startsWith('/jarvis-api/')) return await proxyJarvis(req, res, path.slice('/jarvis-api/'.length))
 		if (req.method !== 'GET' && req.method !== 'HEAD') return send(res, 405, 'method not allowed')
 		if (configRoute.test(path)) return await serveConfig(req, res, path)
 		if (/^\/(?:config|marks|covers)(?:\/|$)/.test(path)) return await serveConfiguredImage(req, res, path)

@@ -48,6 +48,26 @@ test('server scopes groups, individual grants, archived links and operator inven
   assert.equal(admin.library.archived[0].id, 'c')
   assert.deepEqual(admin.services[0].people, ['acct-editor'])
 })
+test('imported individual grants and signed-in defaults retain their distinct audiences', () => {
+  const catalog = makeCatalog()
+  catalog.services = [
+    { id: 'personal', group: 'Personal', people: ['account-one'] },
+    { id: 'second', group: 'Another', roles: [], people: ['account-one'] },
+    { id: 'everyone', group: 'Shared' },
+  ]
+  const rowsFor = sub => libraryConfig({}, catalog, { sub, roles: [] }).services.map(row => row.id)
+  assert.deepEqual(rowsFor('account-one'), ['personal', 'second', 'everyone'])
+  assert.deepEqual(rowsFor('account-two'), ['everyone'])
+})
+test('importer metadata stays with its owner when a destination is shared', () => {
+  const catalog = makeCatalog()
+  catalog.services[0].operatorMetadata = 'importer bookkeeping'
+  catalog.groupMetadata = { Example: { displayName: 'Calendar', category: 'Unsorted', revision: 1, importerNote: 'source record' } }
+  const guest = libraryConfig({}, catalog, { sub: 'acct-editor', roles: [] })
+  assert.equal(guest.services[0].operatorMetadata, undefined)
+  assert.deepEqual(guest.library.groupMetadata.Example, { displayName: 'Calendar', category: 'Unsorted', revision: 1 })
+  assert.equal(catalog.groupMetadata.Example.importerNote, 'source record')
+})
 test('editing the shared description invalidates stale sibling edits and keeps link grants separate', () => {
   const catalog = makeCatalog()
   const body = {
