@@ -1,0 +1,22 @@
+.rv-environments {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+}
+.rv-environments .rv-env {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  background: #edf0f1;
+  border: 1px solid #bcc5c7;
+  border-radius: 6px;
+  color: #35484b;
+  font: 650 11px/1.35 'Instrument Sans', system-ui, sans-serif;
+  letter-spacing: .005em;
+  white-space: nowrap;
+}
+.rv-environments .rv-env-prod { color: #194529; background: #e4f2dc; border-color: #9cba94; }
+.rv-environments .rv-env-lab { color: #433669; background: #efeafa; border-color: #beb0d4; }
+.rv-environments .rv-env-staging { color: #624529; background: #fbedd9; border-color: #d3b792; }

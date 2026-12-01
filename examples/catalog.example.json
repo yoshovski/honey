@@ -1,0 +1,37 @@
+{
+  "home": ["Photos", "Notebook"],
+  "gear": [],
+  "services": [
+    {
+      "id": "photos", "group": "Photos", "name": "Open Photos", "kind": "App",
+      "href": "https://photos.example/", "desc": "Browse your photo library.",
+      "icon": "photo_library", "roles": ["admin", "member"], "pinOrder": {"admin": 1}
+    },
+    {
+      "id": "notes", "group": "Notebook", "name": "Open Notebook", "kind": "App",
+      "href": "https://notes.example/", "desc": "Write and organize project notes.",
+      "icon": "library_books", "roles": ["admin"], "pinOrder": {"admin": 2},
+      "projects": ["Design studio"], "projectInfo": {"Design studio": ["brush", "Design and production", "blue", "Notebook", 0]}
+    },
+    {
+      "id": "api-production", "group": "Model gateway", "name": "API address", "kind": "API",
+      "href": "https://models.example/api", "actionMode": "copy", "env": "Production",
+      "desc": "Connect tools to a model API.", "icon": "data_object",
+      "roles": ["admin"], "pinOrder": {"admin": 3}
+    },
+    {
+      "id": "api-lab", "group": "Model gateway", "name": "API address", "kind": "API",
+      "href": "https://lab-models.example/api", "actionMode": "copy", "env": "Lab",
+      "desc": "Connect tools to a model API.", "icon": "data_object", "roles": ["admin"]
+    }
+  ],
+  "portal": {
+    "audiences": [{"role": "member", "label": "Members"}],
+    "groups": {
+      "Photos": {"category": "Home & media"},
+      "Notebook": {"category": "Productivity & knowledge"},
+      "Model gateway": {"category": "AI & assistants", "ai": {"section": "gateway"}}
+    },
+    "workspaces": [{"name": "Design studio", "sourceName": "Design studio"}]
+  }
+}
