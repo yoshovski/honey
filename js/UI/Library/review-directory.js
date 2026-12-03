@@ -3,11 +3,11 @@ import { categories } from '../../../lib/catalog-options.mjs'
 import { resolveReviewProject } from '../../../lib/review-taxonomy.mjs'
 import { categoryName } from './categories'
 import { address, button, copyMode, esc, i, resourceTitle } from './shared'
-import { appMark, formatEndpointAddress, portalBrand } from './model'
+import { appMark, formatEndpointAddress } from './model'
 import { renderLaunch } from './sheets'
 import { reviewEnvironmentBadges } from './review-environments'
 import { isExternalWebsite } from './review-websites'
-import { requiresServiceChoice, reviewTools, reviewSearch, reviewResults } from './review-ui'
+import { requiresServiceChoice, reviewResults } from './review-ui'
 
 const scopeIcons = {
   'All services': 'apps', 'Home & family': 'home', 'Projects & business': 'work',
@@ -120,7 +120,6 @@ function listing(lib, state, groups, project, websites) {
 }
 
 export function renderDirectory(lib, state, searchResult) {
-  const brand = portalBrand(lib)
   const groups = [...state.groupMap.values()].sort((a, b) => (a.displayName || a.name).localeCompare(b.displayName || b.name, lib.locale))
   const project = lib.combined ? resolveReviewProject(state.projects, lib.project) : state.projects.find(candidate => candidate.name === lib.project)
   const websites = new Map()
@@ -140,18 +139,11 @@ export function renderDirectory(lib, state, searchResult) {
   const resultState = websitesActive ? {...state, repos: [], groupMap: new Map()} : state
   return `<div class="review-directory${lib.combined ? ' dir-functional' : ''}">
     <div class="dir-shell">
-      <header class="dir-top">
-        ${button('scope', '<img src="' + esc(brand.icon) + '" width="30" height="30" alt=""><span>' + esc(brand.name) + '</span>',
-          'dir-brand', 'home', brand.name + ' directory home')}
-        ${lib.combined ? '<div data-modes-slot></div>' : ''}
-        ${reviewTools(lib)}
-      </header>
       <main class="dir-layout">
         <aside class="dir-rail"><h2 class="dir-label">Browse</h2>${filters}</aside>
         <div class="dir-panel">
           <header class="dir-masthead">
             <h1 id="yc-view-heading" tabindex="-1">${i('apps')} Directory</h1>
-            <div class="dir-search">${reviewSearch(lib, websitesActive ? 'Find an external website' : 'Find a service or destination')}</div>
           </header>
           <details class="dir-filter">
             <summary>${i('tune')} ${lib.combined ? 'Browse directory' : 'Browse by scope'} ${i('expand_more')}</summary>

@@ -1,10 +1,10 @@
 import './review-home.css'
 import { resolveReviewProject } from '../../../lib/review-taxonomy.mjs'
 import { address, button, copyMode, esc, i, resourceTitle } from './shared'
-import { appMark, portalBrand, DOC_KINDS, searchCatalog } from './model'
+import { appMark, DOC_KINDS, searchCatalog } from './model'
 import { renderLaunch } from './sheets'
 import { reviewEnvironmentBadges } from './review-environments'
-import { requiresServiceChoice, reviewResults, reviewSearch, reviewTools } from './review-ui'
+import { requiresServiceChoice, reviewResults, reviewSearch } from './review-ui'
 
 const label = item => item.displayName || item.name
 const pinKeys = lib => lib.cfg.library.personalPins ?? [...lib.state.groupMap.values()].filter(item => item.pinnedRow).map(item => item.name)
@@ -166,7 +166,6 @@ export function renderReviewHome(lib, searchResult = searchCatalog(lib.state, li
   const editing = editingPins || editingWork
   const query = lib.query.trim()
   const person = state.userName
-  const brand = portalBrand(lib)
   let content
   if (editing) {
     content = `<header class="hm-heading"><div><h1 id="yc-view-heading" tabindex="-1">${editingPins ? 'Customize pins' : 'Manage working set'}</h1>
@@ -179,8 +178,5 @@ export function renderReviewHome(lib, searchResult = searchCatalog(lib.state, li
     content = `<h1 id="yc-view-heading" class="yc-sr-only" tabindex="-1">${esc(person)}’s home</h1>
       ${pins(lib)}${workspaces(state)}${state.isAdminView ? workingSet(lib) : ''}`
   }
-  return `<div class="review-home"><header class="hm-bar">
-    ${button('scope', '<img src="' + esc(brand.icon) + '" alt="">' + esc(brand.name), 'hm-brand', 'home', brand.name + ' home')}
-    <div data-modes-slot></div>${editing ? '' : `<div class="hm-search">${reviewSearch(lib, 'Find an app or workspace')}</div>`}${reviewTools(lib)}
-    </header><main class="hm-main">${content}</main></div>`
+  return `<div class="review-home"><main class="hm-main">${content}</main></div>`
 }

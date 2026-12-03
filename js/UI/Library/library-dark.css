@@ -24,17 +24,6 @@ body.honey-library.dark {
   --yc-glass: var(--night-panel);
 }
 
-body.honey-library.dark .page[p='services']:has(.review-home),
-body.honey-library.dark .review-directory::before {
-  background-color: #10172c;
-  background-image: var(--night-wallpaper);
-  background-position: center;
-  background-size: cover;
-  background-repeat: no-repeat;
-  background-attachment: fixed;
-  color: var(--night-text);
-}
-
 body.honey-library.dark .review-home {
   --hm-ink: var(--night-text);
   --hm-muted: var(--night-muted);
@@ -60,7 +49,6 @@ body.honey-library.dark .review-directory {
   --dir-shadow: var(--night-shadow);
 }
 
-body.honey-library.dark :is(.review-home, .review-ai) .hm-brand,
 body.honey-library.dark .review-directory .dir-masthead h1,
 body.honey-library.dark .rv-results { color: var(--night-text); }
 
@@ -72,9 +60,9 @@ body.honey-library.dark .review-ai .ai-main :is(button,a):focus-visible {
   outline-color: var(--night-accent);
 }
 
-body.honey-library.dark .review-home :is(.rv-tools, .rv-search, .hm-glass, .hm-workspace-card, .hm-task, .hm-other-tasks, .hm-area, .hm-back),
+body.honey-library.dark .review-home :is(.rv-search, .hm-glass, .hm-workspace-card, .hm-task, .hm-other-tasks, .hm-area, .hm-back),
 body.honey-library.dark .review-ai .ai-panel,
-body.honey-library.dark .review-directory :is(.dir-brand, .rv-tools, .dir-rail, .dir-panel),
+body.honey-library.dark .review-directory :is(.dir-rail, .dir-panel),
 body.honey-library.dark .honey-modes,
 body.honey-library.dark .rv-results {
   background: var(--night-panel);
@@ -82,8 +70,8 @@ body.honey-library.dark .rv-results {
   box-shadow: var(--night-shadow);
 }
 
-body.honey-library.dark :is(.rv-search, .dir-search) input::placeholder,
-body.honey-library.dark :is(.rv-search, .dir-search) kbd,
+body.honey-library.dark .rv-search input::placeholder,
+body.honey-library.dark .rv-search kbd,
 body.honey-library.dark .rv-result-text :is(span,code),
 body.honey-library.dark .rv-paste span,
 body.honey-library.dark .review-home .hm-workspace-info > small,
@@ -91,7 +79,7 @@ body.honey-library.dark .review-ai .ai-secondary { color: var(--night-muted); }
 
 body.honey-library.dark .review-home :is(.hm-pin, .hm-quiet, .hm-inline, .hm-toggle.hm-selected, .hm-workspace-art),
 body.honey-library.dark .review-ai :is(.ai-pill, .ai-card),
-body.honey-library.dark .review-directory :is(.dir-search .rv-search, .dir-action, .rv-results .rv-secondary),
+body.honey-library.dark .review-directory :is(.dir-action, .rv-results .rv-secondary),
 body.honey-library.dark .rv-results .rv-secondary,
 body.honey-library.dark .rv-tools select option { background: var(--night-card); color: var(--night-text); }
 
@@ -99,7 +87,7 @@ body.honey-library.dark .honey-modes { color: var(--night-muted); }
 body.honey-library.dark .honey-modes a[aria-current],
 body.honey-library.dark .review-home :is(.hm-task-open, .hm-toggle:not(.hm-selected)),
 body.honey-library.dark .review-ai :is(.ai-launch, .ai-copy),
-body.honey-library.dark .review-directory :is(.dir-scope.is-selected, .rv-save),
+body.honey-library.dark .review-directory .dir-scope.is-selected,
 body.honey-library.dark .rv-results :is(.rv-action, .rv-project),
 body.honey-library.dark .add-link-form footer .al-submit {
   background: var(--night-accent);
@@ -111,13 +99,13 @@ body.honey-library.dark .honey-modes a:not([aria-current]):hover,
 body.honey-library.dark .review-home :is(.hm-pin, .hm-quiet, .hm-inline, .hm-area, .hm-workspace-card):hover,
 body.honey-library.dark .review-ai :is(.ai-secondary, .ai-provider-name, .ai-pill):hover,
 body.honey-library.dark .review-directory :is(.dir-row, .dir-action, .dir-projects summary, .dir-scope:not(.is-selected)):hover,
-body.honey-library.dark .review-directory .rv-tools :is(a,button):not(.rv-save):hover {
+body.honey-library.dark .yc-library-header .rv-tools :is(a,button):not(.rv-save):hover {
   background: var(--night-hover);
 }
 body.honey-library.dark .review-ai :is(.ai-launch, .ai-copy):hover,
-body.honey-library.dark .review-directory .rv-save:hover { background: #d3ddff; }
+body.honey-library.dark .yc-library-header .rv-save:hover { background: #d3ddff; }
 
-body.honey-library.dark .review-directory :is(.dir-projects, .dir-search .rv-search, .dir-search kbd, .dir-filter .dir-scopes > [data-action=cat]),
+body.honey-library.dark .review-directory :is(.dir-projects, .dir-filter .dir-scopes > [data-action=cat]),
 body.honey-library.dark .rv-results li+li { border-color: var(--night-edge); }
 body.honey-library.dark .review-directory .rv-results { box-shadow: none; background: transparent; }
 

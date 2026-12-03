@@ -1,9 +1,9 @@
 import './review-ai.css'
 import { address, button, copyMode, esc, i, resourceTitle } from './shared'
-import { appMark, portalBrand, DOC_KINDS, ENV_ORDER } from './model'
+import { appMark, DOC_KINDS, ENV_ORDER } from './model'
 import { renderLaunch } from './sheets'
 import { reviewEnvironmentBadges } from './review-environments'
-import { reviewResults, reviewSearch, reviewTools } from './review-ui'
+import { reviewResults } from './review-ui'
 
 function sectionsFor(state) {
   const groups = [...state.groupMap.values()].filter(item => item.ai).sort((a,b) => (a.ai.order || 0) - (b.ai.order || 0))
@@ -182,13 +182,10 @@ function searchAI(lib, state, result, curation) {
 export function renderReviewAI(lib, state, searchResult) {
   const query = lib.query.trim()
   const curation = sectionsFor(state)
-  const brand = portalBrand(lib)
   const lead = query ? '' : appSection(lib,state,curation.apps) + curation.gateways.map((item,index) => gateway(lib,item,index)).join('')
   const body = query ? searchAI(lib,state,searchResult,curation) :
     (lead ? `<div class="ai-lead">${lead}</div>` : '') + speechSection(lib,state,curation.speech) + providers(lib,state,curation.providers) + moreTools(state)
-  return `<div class="review-home review-ai"><header class="hm-bar">
-    <a class="hm-brand" data-mode-link href="/?mode=home"><img src="${esc(brand.icon)}" alt="">${esc(brand.name)}</a>
-    <div data-modes-slot></div><div class="hm-search">${reviewSearch(lib, 'Search AI tools and providers')}</div>${reviewTools(lib)}</header>
+  return `<div class="review-home review-ai">
     <main class="ai-main"><h1 id="yc-view-heading" tabindex="-1">${query ? 'AI search results' : 'AI workspace'}</h1>
       ${body || '<p class="ai-panel ai-empty">No AI tools are shared with this profile.</p>'}
     </main></div>`

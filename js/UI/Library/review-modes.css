@@ -13,19 +13,3 @@
 .honey-modes a:hover {background:#fff7}
 .honey-modes a[aria-current] {background:#234735;color:#fff;box-shadow:0 2px 6px #1833262b}
 .honey-modes a:focus-visible {outline:3px solid #1e6951;outline-offset:1px}
-.review-workbench .honey-modes {background:#1c233dcc;border-color:#ffffff30;color:#e5eaff;box-shadow:0 6px 18px #05091a36}
-.review-workbench .honey-modes a:hover {background:#49516e}
-.review-workbench .honey-modes a[aria-current] {background:#dce4ff;color:#232641}
-.review-workbench .honey-modes a:focus-visible {outline-color:#a9c8ff}
-@media (max-width:1080px) {
-  .wb-top:has([data-modes-slot]) {flex-wrap:wrap}
-  .wb-top [data-modes-slot] {order:4;flex:0 0 100%}
-}
-@media (max-width:750px) {
-  :is(.sh-top-inner,.dir-top):has([data-modes-slot]) {flex-wrap:wrap;row-gap:8px}
-  [data-modes-slot] {order:5;flex:0 0 100%}
-  .honey-modes {width:100%;max-width:420px;justify-content:space-between}
-  .honey-modes a {flex:1;min-height:44px;padding-inline:8px}
-  .review-workbench .wb-top [data-modes-slot] {order:5}
-  .review-workbench .wb-global-search {order:4}
-}
