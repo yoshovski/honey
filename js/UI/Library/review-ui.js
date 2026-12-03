@@ -14,7 +14,8 @@ export function reviewTools(lib) {
 export function reviewSearch(lib, placeholder = 'Search catalog') {
   return `<div class="rv-search" role="search">${i('search')}
     <input type="text" data-search-input value="${esc(lib.query)}" aria-label="${esc(placeholder)}" placeholder="${esc(placeholder)}" autocomplete="off" spellcheck="false">
-    ${lib.query ? button('clear-search',i('close'),'rv-clear','','Clear search') : '<kbd aria-label="Search shortcut">/</kbd>'}
+    <button type="button" class="rv-clear" data-action="clear-search" aria-label="Clear search"${lib.query ? '' : ' hidden'}>${i('close')}</button>
+    <kbd aria-label="Search shortcut"${lib.query ? ' hidden' : ''}>/</kbd>
   </div>`
 }
 

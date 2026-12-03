@@ -9,10 +9,11 @@ import { linkUrl } from '../../../lib/catalog-options.mjs'
 import { legacyReviewCategory, resolveReviewProject } from '../../../lib/review-taxonomy.mjs'
 import showAvailability from '../../Utils/PingService'
 import { loadConfigForLang, restartSession } from '../../Utils/Config'
-import { appMark, buildPortalState, detectPastedUrl, searchCatalog } from './model'
+import { appMark, buildPortalState, detectPastedUrl, portalBrand, searchCatalog } from './model'
 import { renderDirectory } from './review-directory'
 import { hasAiContent, renderReviewAI } from './review-ai'
 import { renderModeNavigation, readWorkSet } from './review-modes'
+import { reviewSearch, reviewTools } from './review-ui'
 import { renderServiceSheet, selectServiceEnvironment } from './review-service'
 import { renderReviewHome } from './review-home'
 import { migratePersonalPins, openGroupEditor, setPersonalPin, submitGroupEditor } from './review-group-editor'
@@ -27,6 +28,7 @@ import {
 } from './sheets'
 
 import './library-dark.css'
+import './library-shell.css'
 
 
 let cachedDisplayTransition
@@ -72,8 +74,15 @@ export default class Library {
     this.query = ''
     this.initialRoute = true
 
-    this.page.innerHTML = '<div class="yc-mount"></div>'
+    this.page.innerHTML = `<header class="yc-library-header">
+      <a class="yc-library-brand" href="/" data-mode-link><img alt=""><span></span></a>
+      <div class="yc-library-nav"></div>
+      <div class="yc-library-search"></div>
+      <div class="yc-library-tools"></div>
+    </header><div class="yc-mount"></div>`
+    this.header = this.page.querySelector('.yc-library-header')
     this.mount = this.page.querySelector('.yc-mount')
+    this.headerMarkup = {}
     this.topControlsEl = document.getElementById('top-controls')
 
     this.dialog = document.createElement('dialog')
@@ -299,7 +308,8 @@ export default class Library {
     if (app && this.groups.has(app)) this.inspect(app, params.get('env'))
     if (focusHeading && !this.dialog.open) {
       this.page.scrollTo({ top: 0 })
-      document.getElementById('yc-view-heading')?.focus({ preventScroll: true })
+      this.focusView()
+      this.animateView()
     }
   }
 
@@ -323,42 +333,70 @@ export default class Library {
     history.replaceState(null, '', url)
   }
 
-  withTransition(updateFn, focusHeading = false) {
-    const run = () => {
-      updateFn()
-      this.dockTopControls()
-    }
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)')?.matches
-    if (!document.startViewTransition || reduced || !this.config.get('animations')) {
-      run()
-      if (focusHeading) document.getElementById('yc-view-heading')?.focus({ preventScroll: true })
-      return
-    }
-    const vt = document.startViewTransition(run)
-    if (focusHeading) {
-      vt.finished.finally(() => {
-        document.getElementById('yc-view-heading')?.focus({ preventScroll: true })
-      })
-    }
+  focusView() {
+    this.mount.querySelector('#yc-view-heading')?.focus({ preventScroll: true })
   }
 
-  dockTopControls() {
-    const topControls = document.getElementById('top-controls') || this.topControlsEl
-    if (!topControls) return
-    this.topControlsEl = topControls
-    const slot = this.mount.querySelector('[data-top-controls-slot]')
-    if (slot && topControls.parentElement !== slot) {
-      slot.appendChild(topControls)
+  animateView() {
+    if (!this.config.get('animations') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    this.mount.firstElementChild?.animate?.(
+      [{ opacity: .48, transform: 'translateY(7px)' }, { opacity: 1, transform: 'translateY(0)' }],
+      { duration: 230, easing: 'cubic-bezier(.2,.7,.25,1)' },
+    )
+  }
+
+  withTransition(updateFn, focusHeading = false) {
+    updateFn()
+    if (focusHeading) this.focusView()
+    this.animateView()
+  }
+
+  searchInput() {
+    return this.page.querySelector('[data-search-input]')
+  }
+
+  renderHeader() {
+    const { name, icon } = portalBrand(this)
+    const brand = this.header.querySelector('.yc-library-brand')
+    if (brand.firstElementChild.getAttribute('src') !== icon) brand.firstElementChild.src = icon
+    if (brand.lastElementChild.textContent !== name) brand.lastElementChild.textContent = name
+
+    const nav = renderModeNavigation(this)
+    if (nav !== this.headerMarkup.nav) {
+      this.header.querySelector('.yc-library-nav').innerHTML = nav
+      this.headerMarkup.nav = nav
     }
+
+    const search = this.header.querySelector('.yc-library-search')
+    const editingHome = this.design === 'home' && !this.project &&
+      (this.scope === 'pins' || (this.admin && this.scope === 'all'))
+    const placeholder = {
+      home: 'Find an app or workspace',
+      directory: this.scope === 'external' ? 'Find an external website' : 'Find a service or destination',
+      ai: 'Search AI tools and providers',
+    }[this.design]
+    if (editingHome) {
+      search.replaceChildren()
+    } else {
+      if (!search.firstElementChild) search.innerHTML = reviewSearch(this, placeholder)
+      const input = search.querySelector('input')
+      input.placeholder = placeholder
+      input.setAttribute('aria-label', placeholder)
+      if (input.value !== this.query) input.value = this.query
+      search.querySelector('.rv-clear').hidden = !this.query
+      search.querySelector('kbd').hidden = Boolean(this.query)
+    }
+
+    const tools = reviewTools(this)
+    if (tools !== this.headerMarkup.tools) {
+      this.header.querySelector('.yc-library-tools').innerHTML = tools
+      this.headerMarkup.tools = tools
+    }
+    const slot = this.header.querySelector('[data-top-controls-slot]')
+    if (this.topControlsEl && this.topControlsEl.parentElement !== slot) slot.appendChild(this.topControlsEl)
   }
 
   render(preserveSearchFocus = false) {
-    const liveTop = document.getElementById('top-controls') || this.topControlsEl
-    if (liveTop && this.mount.contains(liveTop)) {
-      this.topControlsEl = liveTop
-      document.body.appendChild(liveTop)
-    }
-
     this.state = buildPortalState(this.cfg, this.pins, this.locale, 'self', true)
     this.workSet = readWorkSet(this)
     if ((this.project && !resolveReviewProject(this.state.projects, this.project)) ||
@@ -377,7 +415,7 @@ export default class Library {
     let selStart = null
     let selEnd = null
     if (preserveSearchFocus) {
-      const activeInput = this.mount.querySelector('[data-search-input]')
+      const activeInput = this.searchInput()
       if (activeInput && document.activeElement === activeInput) {
         selStart = activeInput.selectionStart
         selEnd = activeInput.selectionEnd
@@ -387,14 +425,12 @@ export default class Library {
     document.body.dataset.ycDesign = this.design
     this.mount.innerHTML = this.design === 'home' ? renderReviewHome(this, searchResult)
       : this.design === 'ai' ? renderReviewAI(this, this.state, searchResult) : renderDirectory(this, this.state, searchResult)
-    const modes = this.mount.querySelector('[data-modes-slot]')
-    if (modes) modes.innerHTML = renderModeNavigation(this)
+    this.renderHeader()
     const modeName = this.project || {home: 'Home', ai: 'AI', directory: 'Directory'}[this.design]
     document.title = modeName + ' · ' + (this.cfg.ui?.name || 'Honey')
-    this.dockTopControls()
 
     if (preserveSearchFocus && selStart !== null) {
-      const nextInput = this.mount.querySelector('[data-search-input]')
+      const nextInput = this.searchInput()
       if (nextInput) {
         nextInput.focus({ preventScroll: true })
         try {
@@ -645,7 +681,7 @@ export default class Library {
       this.query = ''
       this.syncUrl()
       this.render()
-      this.mount.querySelector('[data-search-input]')?.focus()
+      this.searchInput()?.focus()
     } else if (action === 'quick-save-url') {
       await this.quickSaveBareUrl(value)
     } else if (action === 'close') {
@@ -889,7 +925,7 @@ export default class Library {
     document.addEventListener('keydown', (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
-        this.mount.querySelector('[data-search-input]')?.focus()
+        this.searchInput()?.focus()
         return
       }
       if (
@@ -898,14 +934,14 @@ export default class Library {
         !['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName || '')
       ) {
         e.preventDefault()
-        this.mount.querySelector('[data-search-input]')?.focus()
+        this.searchInput()?.focus()
       }
       if (e.key === 'Escape' && document.activeElement?.matches('[data-search-input]') && this.query) {
         e.preventDefault()
         this.query = ''
         this.syncUrl()
         this.render()
-        this.mount.querySelector('[data-search-input]')?.focus()
+        this.searchInput()?.focus()
       }
     })
   }
