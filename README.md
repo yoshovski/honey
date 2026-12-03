@@ -39,7 +39,7 @@ The private Library needs Honey’s Node server, an OIDC identity provider, and 
 
 1. Create a Zitadel project and a confidential web application using the authorization code flow. Enable refresh tokens and configure the project to include user roles in the ID token. Assign `admin` to catalog administrators and create the roles you want to use as sharing audiences.
 2. Register `https://honey.example.com/oauth2/callback` for sign-in and `https://honey.example.com/` for sign-out. Replace `honey.example.com` with your dashboard hostname.
-3. In the Compose template, adapt the issuer, public origin, callback, cookie domain, and sign-out allowlist to your deployment. Supply `ZITADEL_CLIENT_ID`, `ZITADEL_CLIENT_SECRET`, and `OAUTH2_COOKIE_SECRET` through your stack environment. Keep real credentials out of source control.
+3. Set `ZITADEL_HOST` and `HONEY_HOST` to your bare hostnames. The Compose template derives the HTTPS issuer, public origin, callback, cookie domain, and sign-out allowlist from them. Supply `ZITADEL_CLIENT_ID`, `ZITADEL_CLIENT_SECRET`, and `OAUTH2_COOKIE_SECRET` through your stack environment. Keep real credentials out of source control.
 4. Route the HTTPS public origin to oauth2-proxy on port `4180`. Keep Honey on the internal network, with oauth2-proxy forwarding to `http://honey:4173/`. Enable forwarding of the ID token with `OAUTH2_PROXY_PASS_AUTHORIZATION_HEADER=true`.
 
 | Honey environment variable | Value |
