@@ -26,6 +26,8 @@ import {
   renderSingleNode,
 } from './sheets'
 
+import './library-dark.css'
+
 
 let cachedDisplayTransition
 function canTransitionDisplay() {
