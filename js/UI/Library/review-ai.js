@@ -187,7 +187,7 @@ export function renderReviewAI(lib, state, searchResult) {
   const body = query ? searchAI(lib,state,searchResult,curation) :
     (lead ? `<div class="ai-lead">${lead}</div>` : '') + speechSection(lib,state,curation.speech) + providers(lib,state,curation.providers) + moreTools(state)
   return `<div class="review-home review-ai"><header class="hm-bar">
-    <a class="hm-brand" href="/?mode=home"><img src="${esc(brand.icon)}" alt="">${esc(brand.name)}</a>
+    <a class="hm-brand" data-mode-link href="/?mode=home"><img src="${esc(brand.icon)}" alt="">${esc(brand.name)}</a>
     <div data-modes-slot></div><div class="hm-search">${reviewSearch(lib, 'Search AI tools and providers')}</div>${reviewTools(lib)}</header>
     <main class="ai-main"><h1 id="yc-view-heading" tabindex="-1">${query ? 'AI search results' : 'AI workspace'}</h1>
       ${body || '<p class="ai-panel ai-empty">No AI tools are shared with this profile.</p>'}

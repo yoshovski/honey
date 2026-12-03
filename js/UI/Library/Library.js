@@ -60,9 +60,7 @@ export default class Library {
     this.page = document.querySelector('.page[p="services"]')
     document.body.classList.add('honey-library')
 
-    const params = new URLSearchParams(location.search)
-    const mode = params.get('mode')
-    this.design = ['directory', 'ai'].includes(mode) ? mode : 'home'
+    this.design = 'home'
     this.combined = true
     document.body.classList.add('rv-active')
 
@@ -257,29 +255,7 @@ export default class Library {
 
     if (this.initialRoute) {
       this.initialRoute = false
-      const params = new URLSearchParams(location.search)
-      this.query = params.get('q') || ''
-      const proj = params.get('project')
-      const scope = params.get('scope') || (params.get('view') === 'library' ? 'all' : '')
-      const cat = params.get('category')
-      let app = params.get('app')
-      const state = buildPortalState(this.cfg, this.pins, this.locale, 'self', true)
-      if (this.design !== 'ai') this.project = resolveReviewProject(state.projects, proj)?.name || ''
-      if (!this.project && this.design !== 'ai') {
-        if (['home', 'all', 'pins'].includes(scope) || (this.design === 'directory' && scope === 'external')) {
-          this.scope = scope === 'all' && this.design === 'home' && !state.isAdminView ? 'home' : scope
-        }
-        if (this.design === 'directory' && state.categories.some(category => category.key === cat)) this.category = cat
-        const previousCategory = proj && legacyReviewCategory(proj, this.cfg.library.portal)
-        if (previousCategory && Object.hasOwn(this.projects, proj) && state.categories.some(category => category.key === previousCategory)) {
-          this.design = 'directory'
-          this.category = previousCategory
-          if (!app && this.groups.has(proj)) app = proj
-        }
-      }
-      this.render()
-      this.syncUrl()
-      if (app && this.groups.has(app)) this.inspect(app, params.get('env'))
+      this.readRoute()
       if (this.cfg.user) migratePersonalPins(this).catch(err => this.error(err))
       return
     }
@@ -288,6 +264,41 @@ export default class Library {
     if (this.dialog.open && this.dialog.querySelector('.ws-preferences')) {
       this.settings()
     } else if (sheetChanged) this.refreshOpenSheet(previous, previousGroup)
+  }
+
+  readRoute(focusHeading = false) {
+    const params = new URLSearchParams(location.search)
+    const mode = params.get('mode')
+    this.design = ['directory', 'ai'].includes(mode) ? mode : 'home'
+    this.scope = 'home'
+    this.project = ''
+    this.category = ''
+    this.query = params.get('q') || ''
+    const proj = params.get('project')
+    const scope = params.get('scope') || (params.get('view') === 'library' ? 'all' : '')
+    const cat = params.get('category')
+    let app = params.get('app')
+    const state = buildPortalState(this.cfg, this.pins, this.locale, 'self', true)
+    if (this.design !== 'ai') this.project = resolveReviewProject(state.projects, proj)?.name || ''
+    if (!this.project && this.design !== 'ai') {
+      if (['home', 'all', 'pins'].includes(scope) || (this.design === 'directory' && scope === 'external')) {
+        this.scope = scope === 'all' && this.design === 'home' && !state.isAdminView ? 'home' : scope
+      }
+      if (this.design === 'directory' && state.categories.some(category => category.key === cat)) this.category = cat
+      const previousCategory = proj && legacyReviewCategory(proj, this.cfg.library.portal)
+      if (previousCategory && Object.hasOwn(this.projects, proj) && state.categories.some(category => category.key === previousCategory)) {
+        this.design = 'directory'
+        this.category = previousCategory
+        if (!app && this.groups.has(proj)) app = proj
+      }
+    }
+    this.render()
+    this.syncUrl()
+    if (app && this.groups.has(app)) this.inspect(app, params.get('env'))
+    if (focusHeading && !this.dialog.open) {
+      this.page.scrollTo({ top: 0 })
+      document.getElementById('yc-view-heading')?.focus({ preventScroll: true })
+    }
   }
 
   syncUrl(appParam = '', environment = null) {
@@ -717,13 +728,30 @@ export default class Library {
       this.catalogUpdates.onmessage = refreshCatalog
     }
     window.addEventListener('pageshow', event => { if (event.persisted) refreshCatalog() })
+    window.addEventListener('popstate', () => {
+      if (this.dialog.open) {
+        this.dialog.replaceChildren()
+        this.dialog.close()
+      }
+      this.readRoute(true)
+    })
+    this.page.addEventListener('click', event => {
+      const link = event.target.closest('a[data-mode-link]')
+      if (!link || event.defaultPrevented || event.button !== 0 ||
+          event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return
+      event.preventDefault()
+      if (link.getAttribute('aria-current') === 'page') return
+      history.pushState(null, '', link.href)
+      this.readRoute(true)
+    })
     this.dialog.addEventListener('close', () => {
       if (this.dialog.open) return
+      const hadSheet = this.dialog.hasChildNodes()
       this.dialog.replaceChildren()
       this.editing = this.sharing = null
       this.formGroup = ''
       this.originalLinkFields = null
-      this.syncUrl()
+      if (hadSheet) this.syncUrl()
     })
     const returningToLibrary = () => {
       if (!this.initialRoute && document.visibilityState === 'visible') refreshCatalog()
