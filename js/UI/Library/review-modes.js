@@ -28,7 +28,7 @@ export function renderModeNavigation(lib) {
         }
       }
     } catch {}
-    return `<a href="${esc(url.pathname + url.search)}"${lib.design === key ? ' aria-current="page"' : ''}>
+    return `<a data-mode-link href="${esc(url.pathname + url.search)}"${lib.design === key ? ' aria-current="page"' : ''}>
       ${i(icon)}<span>${name}</span></a>`
   })
   return '<nav class="honey-modes" aria-label="Workspace views">' + links.join('') + '</nav>'
