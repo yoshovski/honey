@@ -2,11 +2,13 @@
 
 Honey is a self-hosted dashboard for people who run their own apps and services. Use the classic dashboard as a simple launcher, or add the private Library to give signed-in users a personal Home and a searchable catalog.
 
+[Quick start](#quick-start) · [Signed-in Library](#signed-in-library) · [Configuration](#configuration) · [Upgrades](#upgrades-and-backups) · [Development and support](#development-and-support)
+
 ![Honey Library Home on desktop](docs/images/library-desktop.jpg)
 
 [Phone preview](docs/images/library-mobile.jpg) · [Dark desktop](docs/images/library-dark-desktop.jpg) · [Dark phone](docs/images/library-dark-mobile.jpg) · [Classic dashboard](docs/images/classic-desktop.jpg)
 
-## What you can do
+## Features
 
 - **Home** brings pinned apps and project workspaces together. Administrators can keep a categorized working set of tools in their browser.
 - **Directory** lets people browse and search services they can access. One app can group multiple environments, launch links, API addresses, guides, and repositories.
@@ -15,7 +17,7 @@ Honey is a self-hosted dashboard for people who run their own apps and services.
 
 Home, AI, and Directory switch in place and support browser Back and Forward. Honey supports English and Italian, with light, dark, and system appearance settings.
 
-## Quick start with Docker
+## Quick start
 
 Start the classic dashboard for local use. This example binds the port to loopback. The image supports Linux AMD64 and ARM64.
 
@@ -78,7 +80,7 @@ Sign in as an administrator and open Home and Directory. **Add link** should be 
 
 Honey verifies the ID token and filters catalog data on the server. Library management requires the `admin` role. A destination can match an allowed role or an individual OIDC subject. With neither grant configured, the destination is visible to signed-in users. Each linked service still applies its own authentication and permissions.
 
-## Configuration and appearance
+## Configuration
 
 Use `config/config.json` for site settings such as the display name and logo. The shipped [starter configuration](public/config/config.json) lists the available defaults and shows the classic dashboard’s `services` and `gear` structure. With the Library enabled, destinations come from the mounted catalog.
 
@@ -88,7 +90,7 @@ Use `config/config.json` for site settings such as the display name and logo. Th
 - **Private artwork.** Keep app marks and workspace covers under `assets/marks` and `assets/covers` next to `catalog.json`. Catalog references use `/marks/<filename>` and `/covers/<filename>`.
 - **Availability indicators.** Set an explicit `healthUrl` on a service to show its status when availability indicators are enabled. Honey checks this URL from the browser, so it must be reachable and permit the request where CORS applies.
 
-## Upgrading and backups
+## Upgrades and backups
 
 Back up the entire Library directory, including `catalog.json`, `catalog.json.pins-*.json`, and `assets/`. Keep its filename and OIDC issuer stable, since saved pins are keyed by issuer and account subject and stored next to that filename. Use one Honey container to write to each catalog directory.
 
@@ -100,7 +102,7 @@ If you see the classic dashboard when you expected the Library, check the deploy
 
 Set `JARVIS_API_URL` and `JARVIS_API_TOKEN` to connect a separately deployed Jarvis Core. Limit access through `jarvis.roles` in the site configuration. The default allows `admin`. Honey forwards verified user identity to Core and supports streaming responses. For voice, enable WebSocket upgrades through the reverse proxy and use the same public origin as the dashboard.
 
-## Development
+## Development and support
 
 Use Node.js 24 and npm.
 
@@ -111,6 +113,10 @@ npm run build
 npm start
 ```
 
-The Vite build writes to `dist/`. The Node server runs on port `4173` by default and reads site configuration from `dist/config/`. Use `npm run dev` for the Vite frontend development server. Test sign-in, private routing, and catalog writes through the Node server. The [HTTP integration tests](test/private-catalog-http.test.mjs) use a disposable catalog and a synthetic OIDC issuer on loopback.
+Honey uses browser JavaScript and CSS, Vite for builds, and a Node.js HTTP server. The build writes to `dist/`. The server runs on port `4173` by default and reads site configuration from `dist/config/`. Use `npm run dev` for frontend development. Test sign-in, private routing, and catalog writes through the Node server. The [HTTP integration tests](test/private-catalog-http.test.mjs) use a disposable catalog and a synthetic OIDC issuer on loopback.
 
-Honey is based on [dani3l0/honey](https://github.com/dani3l0/honey). It uses Quicksand, Material Symbols Rounded and [Instrument Sans](public/type/OFL.txt).
+For installation and upgrade questions, start with the configuration sections above and the [release notes](https://github.com/yoshovski/honey/releases). Submit code or documentation changes through a [pull request](https://github.com/yoshovski/honey/pulls). Contact the maintainer privately about anything involving credentials, account permissions, or private catalog data.
+
+## Credits
+
+[yoshovski](https://github.com/yoshovski) maintains this fork of [dani3l0/honey](https://github.com/dani3l0/honey). Honey uses Quicksand, Material Symbols Rounded, and [Instrument Sans](public/type/OFL.txt).
