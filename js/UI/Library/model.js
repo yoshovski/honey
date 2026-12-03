@@ -580,6 +580,9 @@ export function searchCatalog(state, rawQuery) {
 
 export function portalBrand(lib) {
   const name = lib.cfg.ui?.name || 'Honey'
-  const icon = lib.cfg.ui?.icon
-  return {name, icon: typeof icon === 'string' && /^\/(?:img|marks)\/[\w/-]+\.(?:png|jpe?g|svg|webp)$/i.test(icon) ? icon : '/img/icon.png'}
+  const configured = lib.cfg.ui?.icon
+  const path = typeof configured === 'string' ? '/' + configured.replace(/^\//, '') : ''
+  const icon = /^\/(?:config|img|marks)\/[\w.-]+(?:\/[\w.-]+)*\.(?:png|jpe?g|svg|webp|ico)$/i.test(path) &&
+    !path.split('/').some(part => part === '.' || part === '..') ? path : '/img/icon.png'
+  return { name, icon }
 }
