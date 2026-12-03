@@ -61,15 +61,15 @@ const CFG = {
 	services: [{ name: 'Photos', href: '/p' }, { name: 'Grafana', href: '/g', roles: ['admin'] }, { name: 'Recipes', href: '/r', roles: ['family'] }],
 	gear: [{ name: 'Portainer', href: '/x' }],
 }
-const ADMIN = { name: 'Stefan Y', email: 's@y', roles: ['admin'] }
-const FAMILY = { name: 'Anna', email: 'a@y', roles: ['family'] }
+const ADMIN = { name: 'Casey', email: 'admin@example.com', roles: ['admin'] }
+const FAMILY = { name: 'Morgan', email: 'family@example.com', roles: ['family'] }
 
 test('each role sees its own services; only admins see the admin section and Jarvis', () => {
 	const a = filterConfig(CFG, ADMIN, true)
 	assert.deepEqual(a.services.map((s) => s.name), ['Photos', 'Grafana'])
 	assert.deepEqual(a.gear.map((s) => s.name), ['Portainer'])
 	assert.equal(a.jarvis.enabled, true)
-	assert.equal(a.user.name, 'Stefan Y')
+	assert.equal(a.user.name, 'Casey')
 	assert.equal(a.auth, undefined)
 	assert.equal(a.services[1].roles, undefined)                  // role lists never reach the browser
 

@@ -1,225 +1,122 @@
-# honey (fork)
+# Honey
 
-A lightweight dashboard for self-hosted services — pure HTML/CSS/JS, client-side only.
+Honey is a self-hosted dashboard for people who run their own apps and services. Use the classic dashboard as a simple launcher, or add the private Library to give signed-in users a personal Home and a searchable catalog.
 
-This repository is a fork of dani3l0/honey and incorporates changes from yoshovski (v2.4.1-yoshovski1) plus additional improvements for a more admin-friendly, internationalized experience.
+[Quick start](#quick-start) · [Signed-in Library](#signed-in-library) · [Configuration](#configuration) · [Upgrades](#upgrades-and-backups) · [Development and support](#development-and-support)
 
+![Honey Library Home on desktop](docs/images/library-desktop.jpg)
 
-> **Note:** This is a modified version of the original *honey* project by `dani3l0`. If you want the original, see https://github.com/dani3l0/honey
+[Phone preview](docs/images/library-mobile.jpg) · [Dark desktop](docs/images/library-dark-desktop.jpg) · [Dark phone](docs/images/library-dark-mobile.jpg) · [Classic dashboard](docs/images/classic-desktop.jpg)
 
+## Features
 
-honey is written in **pure** `HTML` `CSS` `JS` so dynamic backend or special webserver configuration is not required.
-It works out-of-the-box as all operations are done client-side.
+- **Home** brings pinned apps and project workspaces together. Administrators can keep a categorized working set of tools in their browser.
+- **Directory** lets people browse and search services they can access. One app can group multiple environments, launch links, API addresses, guides, and repositories.
+- **AI** collects the AI apps, model gateways, speech tools, and provider consoles available to the signed-in user. The view appears when the catalog contains relevant tools.
+- **Sharing** lets an administrator grant access to one destination by role or individual account. The app appears in the recipient’s pins and opens with the destinations they can access. Recipients can unpin the app themselves.
 
+Home, AI, and Directory switch in place and support browser Back and Forward. Honey supports English and Italian, with light, dark, and system appearance settings.
 
-### Screenshots
-#### Main Page
-<img src="https://private-user-images.githubusercontent.com/29847122/500722357-2c55188d-ab61-4bc6-88a5-f264a295b64a.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3NjA0MTEzMTcsIm5iZiI6MTc2MDQxMTAxNywicGF0aCI6Ii8yOTg0NzEyMi81MDA3MjIzNTctMmM1NTE4OGQtYWI2MS00YmM2LTg4YTUtZjI2NGEyOTViNjRhLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNTEwMTQlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjUxMDE0VDAzMDMzN1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPWYwYTAzMThmNzliMmExZmZhNGFiM2Y3NTBmYTA0ZDZlMWQ5N2FmZDNkMjJlMzJhOGY0NTRiNDdmYjcyZjAwOWUmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0In0.ZPpd5WWfFZNyucgDnYYyirlOd5QorGdPMg_MFHQuDW8" style="width: 720px">
+## Quick start
 
+Start the classic dashboard for local use. This example binds the port to loopback. The image supports Linux AMD64 and ARM64.
 
-#### Language switch
-
-<img src="https://private-user-images.githubusercontent.com/29847122/500722952-3d1ec3a9-56e6-47a3-b7bd-88aaa58171a3.png?jwt=eyJ0eXAiOiJKV1QiLCJhbGciOiJIUzI1NiJ9.eyJpc3MiOiJnaXRodWIuY29tIiwiYXVkIjoicmF3LmdpdGh1YnVzZXJjb250ZW50LmNvbSIsImtleSI6ImtleTUiLCJleHAiOjE3NjA0MTEzMTcsIm5iZiI6MTc2MDQxMTAxNywicGF0aCI6Ii8yOTg0NzEyMi81MDA3MjI5NTItM2QxZWMzYTktNTZlNi00N2EzLWI3YmQtODhhYWE1ODE3MWEzLnBuZz9YLUFtei1BbGdvcml0aG09QVdTNC1ITUFDLVNIQTI1NiZYLUFtei1DcmVkZW50aWFsPUFLSUFWQ09EWUxTQTUzUFFLNFpBJTJGMjAyNTEwMTQlMkZ1cy1lYXN0LTElMkZzMyUyRmF3czRfcmVxdWVzdCZYLUFtei1EYXRlPTIwMjUxMDE0VDAzMDMzN1omWC1BbXotRXhwaXJlcz0zMDAmWC1BbXotU2lnbmF0dXJlPTMxM2M4ZjRmOTRiMzFlMDdlNTA2OTQ3NzAzNjY1MDMyNzlkNGIzOTZmZWI3MWY1ZmE0M2NiMWExYjcxNjg1OGYmWC1BbXotU2lnbmVkSGVhZGVycz1ob3N0In0.muLC-TOfp-lcKxUu2x321HbaUzdKqvOb8OncHxKHDuw" style="width: 150px">
-
-
-
-## 🚀 Installation
-
-### 🕸️ On existing webserver
-
-1. Download latest prebuilt archive from **[Releases](https://github.com/yoshovski/honey/releases)**.
-
-2. Extract downloaded archive to your webserver root.
-
-3. You're done!
-
-
-### 🐋 via Docker
-
-```
-docker run -p 4173:4173 -v /path/to/config:/app/dist/config ghcr.io/yoshovski/honey:latest
+```sh
+mkdir -p config
+docker run --name honey --restart unless-stopped \
+  -p 127.0.0.1:4173:4173 \
+  -v "$PWD/config:/app/dist/config" \
+  ghcr.io/yoshovski/honey:v2.4.1-yoshovski7
 ```
 
-- `-p 4173:4173` - exposes HTTP port to your machine
-- `-v /path/to/config:/app/dist/config` - mounts config directory to your local filesystem, missing config files will be created automatically
+Open [localhost:4173](http://localhost:4173). The container creates a starter `config/config.json` in the mounted directory when it is missing. Edit it to replace the example services with your own. Choose a versioned image from [GitHub Releases](https://github.com/yoshovski/honey/releases) when deploying or upgrading. A [basic Compose file](docker-compose.yaml) is also available.
 
-If you have custom icons or background images, you can freely put them in `config` dir.
-Just remember to provide valid URLs (with `/config` prefix).
+## Signed-in Library
 
-_alternatively, use a `docker-compose.yml` file_
+The private Library needs Honey’s Node server, an OIDC identity provider, and an authentication proxy that forwards the signed ID token as an Authorization bearer token. The included [Zitadel and oauth2-proxy Compose template](docker-compose.zitadel.yaml) is a starting point for your own domains and credentials.
 
+### 1. Configure sign-in
 
-## ⚙️ Configuration
+1. Create a Zitadel project and a confidential web application using the authorization code flow. Enable refresh tokens and configure the project to include user roles in the ID token. Assign `admin` to catalog administrators and create the roles you want to use as sharing audiences.
+2. Register `https://honey.example.com/oauth2/callback` for sign-in and `https://honey.example.com/` for sign-out. Replace `honey.example.com` with your dashboard hostname.
+3. Set `ZITADEL_HOST` and `HONEY_HOST` to your bare hostnames. The Compose template derives the HTTPS issuer, public origin, callback, cookie domain, and sign-out allowlist from them. Supply `ZITADEL_CLIENT_ID`, `ZITADEL_CLIENT_SECRET`, and `OAUTH2_COOKIE_SECRET` through your stack environment. Keep real credentials out of source control.
+4. Route the HTTPS public origin to oauth2-proxy on port `4180`. Keep Honey on the internal network, with oauth2-proxy forwarding to `http://honey:4173/`. Enable forwarding of the ID token with `OAUTH2_PROXY_PASS_AUTHORIZATION_HEADER=true`.
 
-Base configuration file is located at `config/config.json`.
+| Honey environment variable | Value |
+| --- | --- |
+| `OIDC_ISSUER` | HTTPS issuer URL that issued the ID token |
+| `OIDC_CLIENT_ID` | Client ID used by oauth2-proxy and expected in the token audience |
+| `OIDC_ROLES_CLAIM` | Exact role claim name. Defaults to `urn:zitadel:iam:org:project:roles`. If Zitadel emits a project-specific claim, use its full name, such as `urn:zitadel:iam:org:project:<project-id>:roles`. |
+| `PUBLIC_URL` | Canonical public origin, such as `https://honey.example.com`. This is also the origin expected for Library writes. |
+| `HONEY_LIBRARY_FILE` | Absolute catalog path inside the container |
 
-## 🌐 Internationalization / Language switch
+### 2. Mount the catalog
 
-For now the language switch supports English and Italian. To enable it you must add two .json files into the public config folder:
+Copy the [example catalog](examples/catalog.example.json) into a private directory on the Docker host. Save it as `catalog.json`, replace the placeholder destinations, and align its audiences with the role names in your identity provider. The catalog requires `services`, `gear`, and `home` arrays. The optional `portal` object configures categories, workspaces, audiences, and the AI view.
 
-- /public/config/config.en.json
-- /public/config/config.it.json
+Add the Library directory to the Honey service alongside the existing dashboard config mount and sign-in variables. Keep it outside the web root and give the container write access. Honey updates the catalog by replacing the file, so mount the directory.
 
-**Important**:
-- The json files must follow the same top-level structure as your existing `config/config.json` (same keys: `ui`, `services`, `gear`, etc.)
-- Recommended workflow: copy `public/config/config.json` (or `config/config.json`) to `public/config/config.en.json` and `public/config/config.it.json`, then translate only the user-facing strings (for example a `strings` object or the `ui` fields) while keeping the rest identical
-- Place images referenced by those locale files under `/public/config` (or use valid public URLs) and update paths accordingly
-
-
-### 📱 Tweaking the user interface
-
-The following keys are available under `ui` section.
-Some of them are listed in _Settings_ page and can be customized by end-user.
-
-| Key name				| Description																								| in Settings	 |
-|-----------------------|-----------------------------------------------------------------------------------------------------------|----------------|
-| `name`				| Name shown at the main screen and the tab title.															|		❌		|
-| `desc`				| Short description shown under title at the main screen.													|		❌		|
-| `icon`				| Icon shown at the main screen and as site's favicon.														|		❌		|
-| `wallpaper`			| Background image visible when dark mode is disabled.														|		❌		|
-| `wallpaper_dark`		| Background image visible when dark mode is enabled.														|		❌		|
-| `dark_mode`			| Tells whether dark mode is enabled by default. (Available values: `Auto`,`Off`,`On`)						|		✅		|
-| `open_new_tab`		| Tells whether clicking on a service will open it in new tab by default.									|		✅		|
-| `ping_dots`			| Enables small dot before service name indicating whether is it available or not.							|		✅		|
-| `blur`				| Tells whether card background blur is enabled by default.													|		✅		|
-| `animations`			| Tells whether UI animations are enabled by default.														|		✅		|
-| `trusted_domains`		| Array of domains (or IP addresses) to no longer be considered as 3rd-parties. RegExp is fully supported.	|		✅		|
-
-
-### 🔗 Adding custom services
-
-`services` section is an array containing objects. Object's structure looks like this:
-
-| Key name			| Description																	|
-|-------------------|-------------------------------------------------------------------------------|
-| `name`			| Your service's name.															|
-| `desc`			| Short description shown under service's name.									|
-| `href`			| URL address of your service. It is directly passed to `<a>` tag.				|
-| `icon`			| Path to an icon of your service.												|
-
-Example:
-```
-...
-{
-	"name": "CalDav",
-	"desc": "Simple CalDav server for calendar sync between various devices.",
-	"href": "caldav",
-	"icon": "img/preview/caldav.png"
-},
-...
+```yaml
+services:
+  honey:
+    volumes:
+      - /absolute/path/config:/app/dist/config
+      - /absolute/path/honey-data:/var/lib/honey
+    environment:
+      HONEY_LIBRARY_FILE: /var/lib/honey/catalog.json
 ```
 
+For Compose, the [Library overlay](docker-compose.library.yaml) adds the same mount and variable. Set `HONEY_LIBRARY_DIR` to the host directory, then run this command with your configured sign-in template.
 
-## Personal Home and service catalog
-
-The optional Library gives signed-in users a personal Home and a searchable Directory. Catalogs can group destinations by environment, attach resources to workspaces, and curate an AI view. Sharing a destination pins its app on the recipient’s Home. Multiple shared links in one app produce a single tile, and each user can unpin it.
-
-Preview Home on [desktop](docs/images/library-desktop.jpg) and [mobile](docs/images/library-mobile.jpg).
-
-1. Configure the authenticated Honey service described below.
-2. Put your private `catalog.json` in a persistent directory outside the web root. An [example catalog](examples/catalog.example.json) shows the required structure and uses placeholder addresses. Use your actual OIDC role names in the catalog.
-3. Mount the directory read/write into Honey and set `HONEY_LIBRARY_FILE` to the absolute **container** path of the catalog. The optional [Compose overlay](docker-compose.library.yaml) uses `/var/lib/honey/catalog.json` and accepts the **host** directory in `HONEY_LIBRARY_DIR`.
-
-The server stores per-account pin preferences next to the catalog and saves changes by atomic file replacement. Back up the entire directory, including pin files and any private artwork, before replacing an existing catalog or moving the service. Keep the existing dashboard config mount and OIDC issuer. Verify access by signing in as a recipient after sharing a single destination.
-
-Honey reads roles from the exact claim named by `OIDC_ROLES_CLAIM`. The default matches the generic Zitadel project role scope in the supplied Compose stack. If your issuer sends a project-specific claim, set this variable to Honey’s project claim, for example `urn:zitadel:iam:org:project:<project-id>:roles`. An account without the configured claim receives no role-based grants. Individual catalog grants use the OIDC subject.
-
-## 🔐 Sign-in, roles and the Jarvis widget
-
-honey ships a small Node server (`server.mjs`, no dependencies) instead of `vite preview`. Without any setting it
-behaves like before: everything visible, no sign-in. With Zitadel (or any OIDC provider) in front it shows each
-person only what their roles allow.
-
-**How it works:** oauth2-proxy signs people in with Zitadel and passes the ID token on (`--pass-authorization-header`).
-The honey server checks the token's signature against the issuer's keys, reads the roles
-(`urn:zitadel:iam:org:project:roles`) and filters the config **on the server**: someone without a role never even
-receives those links. Example stack: [`docker-compose.zitadel.yaml`](docker-compose.zitadel.yaml).
-
-**Config keys** (in every `config/config.*.json`):
-
-| Key | What |
-|---|---|
-| `services[].roles`, `gear[].roles` | who sees that link, e.g. `["admin", "family"]`; no `roles` = everyone signed in |
-| `auth.admin_roles` | who sees the Admin section at all (default `["admin"]`) |
-| `jarvis.roles` | who gets the Jarvis chat widget (default `["admin"]`) |
-
-**Server environment:**
-
-| Variable | What |
-|---|---|
-| `OIDC_ISSUER`, `OIDC_CLIENT_ID` | the issuer (`https://auth.example.com`) and the app's client ID (the token's audience) |
-| `OIDC_ROLES_CLAIM` | claim with the roles (default Zitadel's `urn:zitadel:iam:org:project:roles`) |
-| `PUBLIC_URL` | `https://honey.example.com`: "Sign out" also ends the Zitadel session and comes back here |
-| `JARVIS_API_URL`, `JARVIS_API_TOKEN` | Jarvis Core (`http://jarvis.internal.example.com:8091` over Tailscale) and its `CORE_TOKEN_WIDGET`; `/jarvis-api/*` is forwarded to Core `/widget/*` with the signed-in person's email, name and roles. Without them the widget stays off |
-| `HONEY_DEV_USER` | local testing without OIDC: `"Name <mail>\|admin,family"` |
-
-**Zitadel setup (once):**
-1. Project (e.g. *Home*): roles `admin` and `family`; tick **Assert roles on authentication** and **Check authorization on
-   authentication** (people without a role can't sign in).
-2. New application *honey* → Web → **Code** (client secret). Redirect URI `https://honey.example.com/oauth2/callback`,
-   post-logout URI `https://honey.example.com/`. Token settings: **User roles inside ID token**, **User info inside ID
-   token**, grant type **Refresh token**. Client ID + secret go into the stack's `.env`.
-3. Authorizations: yourself `admin`, family members `family`.
-4. Nginx Proxy Manager: the `honey.example.com` proxy host forwards to `oauth2-proxy` port `4180`; remove its access
-   list (basic auth). Advanced: `client_max_body_size 6m;` (voice recordings).
-
-`npm test` runs the server tests (token check, roles, filtering).
-
-## 🛠️ Development
-
-honey is built on top of [Vite.js](https://vitejs.dev/). This tool allows faster development and offers various optimizations.
-
-How to prepare a development environment:
-
-```
-# Download the source code
-git clone https://github.com/yoshovski/honey && cd honey
-
-# Install required modules
-npm i
+```sh
+docker compose -f docker-compose.zitadel.yaml -f docker-compose.library.yaml up -d
 ```
 
+In Portainer, add the mount and variable to the existing Honey service. Use the absolute path on the Docker node running the container.
 
-### 🗼 Live server
+### 3. Check access
 
-**For coding.** This will spin up a HTTP server on **[localhost:5173](http://localhost:5173/)**. Each time source file is saved, UI will automatically hot-reload so there is no need for `ALT+TAB` and `F5`.
+Sign in as an administrator and open Home and Directory. **Add link** should be available. Share a harmless test destination with a second account and check its pinned apps. Use a third account outside the share to check that the destination stays private.
 
-```
-npm run dev
-```
+Honey verifies the ID token and filters catalog data on the server. Library management requires the `admin` role. A destination can match an allowed role or an individual OIDC subject. With neither grant configured, the destination is visible to signed-in users. Each linked service still applies its own authentication and permissions.
 
+## Configuration
 
-### 🏗️ Build
+Use `config/config.json` for site settings such as the display name and logo. The shipped [starter configuration](public/config/config.json) lists the available defaults and shows the classic dashboard’s `services` and `gear` structure. With the Library enabled, destinations come from the mounted catalog.
 
-**Prepare project for production.** This command will link and optimize project assets to take less space and require less bandwith. Prebuilt assets will be stored in `dist` directory and are ready to be put in a webserver root.
+- **Branding.** Set `ui.name` and `ui.icon`. For a custom logo, put the image in the mounted config directory and use a path such as `/config/logo.png`.
+- **Language.** Optional `config.en.json` and `config.it.json` files can customize the site configuration per locale. Honey tries the requested locale, then English, then `config.json`. Keep the same structure and permissions in each file.
+- **Appearance.** Set `ui.dark_mode` to `Auto`, `Off`, or `On` for the default. People can choose their appearance in Settings. The Library has its own light and dark wallpapers. Classic dashboard wallpaper settings use `ui.wallpaper` and `ui.wallpaper_dark`.
+- **Private artwork.** Keep app marks and workspace covers under `assets/marks` and `assets/covers` next to `catalog.json`. Catalog references use `/marks/<filename>` and `/covers/<filename>`.
+- **Availability indicators.** Set an explicit `healthUrl` on a service to show its status when availability indicators are enabled. Honey checks this URL from the browser, so it must be reachable and permit the request where CORS applies.
 
-```
+## Upgrades and backups
+
+Back up the entire Library directory, including `catalog.json`, `catalog.json.pins-*.json`, and `assets/`. Keep its filename and OIDC issuer stable, since saved pins are keyed by issuer and account subject and stored next to that filename. Use one Honey container to write to each catalog directory.
+
+Pull the versioned image and recreate the Honey container with the existing mounts and settings. After upgrading, confirm that signed-in Home loads and check a share with a recipient. An HTTP success from `/healthz` checks the running server. The signed-in view checks that the catalog and identity setup work together.
+
+If you see the classic dashboard when you expected the Library, check the deployed `HONEY_LIBRARY_FILE` value and its mounted directory. If you can sign in but the admin controls are missing, check the account’s `admin` assignment and the exact `OIDC_ROLES_CLAIM` name.
+
+## Optional Jarvis integration
+
+Set `JARVIS_API_URL` and `JARVIS_API_TOKEN` to connect a separately deployed Jarvis Core. Limit access through `jarvis.roles` in the site configuration. The default allows `admin`. Honey forwards verified user identity to Core and supports streaming responses. For voice, enable WebSocket upgrades through the reverse proxy and use the same public origin as the dashboard.
+
+## Development and support
+
+Use Node.js 24 and npm.
+
+```sh
+npm ci
+npm test
 npm run build
+npm start
 ```
 
+Honey uses browser JavaScript and CSS, Vite for builds, and a Node.js HTTP server. The build writes to `dist/`. The server runs on port `4173` by default and reads site configuration from `dist/config/`. Use `npm run dev` for frontend development. Test sign-in, private routing, and catalog writes through the Node server. The [HTTP integration tests](test/private-catalog-http.test.mjs) use a disposable catalog and a synthetic OIDC issuer on loopback.
 
-## 🤝 Credits
+For installation and upgrade questions, start with the configuration sections above and the [release notes](https://github.com/yoshovski/honey/releases). Submit code or documentation changes through a [pull request](https://github.com/yoshovski/honey/pulls). Contact the maintainer privately about anything involving credentials, account permissions, or private catalog data.
 
-The author dani3l0 of the original repository: https://github.com/dani3l0/honey
+## Credits
 
-Of course, some third-party resources are used in this project. I kanged them for self-hosting, easier development and to avoid compatibility issues.
-
-- **[Material Icons](https://github.com/materialos/android-icon-pack/)**, for app icons at _Services_ page
-
-- **[Google Fonts](https://fonts.google.com/)**, for material icons on buttons and Quicksand font
-
-- **honey icon** - random icon found in DuckDuckGo Images
-
-- **Wallpapers** - very nice background images kanged from [wallhaven](https://wallhaven.cc/)
-
-### Jarvis streaming voice
-
-Honey's `/jarvis-api/voice?conversation_id=<id>` upgrades to Core `/widget/voice` and the internal Jarvis Voice
-service. The proxy reuses verified Zitadel identity/role checks, replaces all Jarvis headers, and requires a matching
-browser Origin (`PUBLIC_URL`, or the Host header when unset). `voice-worklet.js` is also allowed through the HTTP
-proxy. Keep NPM WebSockets enabled. No additional Honey secret or published port is needed.
-
-After merging the companion streaming-voice change, Stefan must publish a Honey release tag (following the current
-`v2.4.1-yoshovski…` tag series), then pull/redeploy `honey-yoshovski` on pi5. Jarvis Core/Voice needs its own release
-and provider configuration; Honey merging alone does not enable streaming. The widget falls back to HTTP voice
-when the Voice service is unavailable.
+[yoshovski](https://github.com/yoshovski) maintains this fork of [dani3l0/honey](https://github.com/dani3l0/honey). Honey uses Quicksand, Material Symbols Rounded, and [Instrument Sans](public/type/OFL.txt).
