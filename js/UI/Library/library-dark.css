@@ -1,0 +1,147 @@
+/* The Library views share one night palette. The wallpaper sits behind quiet, readable surfaces. */
+body.honey-library.dark {
+  --night-text: #f0f3ff;
+  --night-muted: #b7c1d9;
+  --night-edge: #97a8db30;
+  --night-panel: #151d32ed;
+  --night-card: #222d47;
+  --night-hover: #303e5e;
+  --night-accent: #bbccff;
+  --night-accent-ink: #171f39;
+  --night-shadow: 0 16px 42px #05091648;
+  --night-wallpaper: linear-gradient(180deg, #0c122399 0%, #10172ccd 60%, #10172c 100%),
+    url('/img/background-dark.jpg');
+  --yc-bg: #10172c;
+  --yc-card: var(--night-card);
+  --yc-subtle: var(--night-panel);
+  --yc-hover: var(--night-hover);
+  --yc-ink: var(--night-text);
+  --yc-muted: var(--night-muted);
+  --yc-faint: var(--night-muted);
+  --yc-hairline: var(--night-edge);
+  --yc-accent: var(--night-accent);
+  --yc-accent-fg: var(--night-accent-ink);
+  --yc-glass: var(--night-panel);
+}
+
+body.honey-library.dark .page[p='services']:has(.review-home),
+body.honey-library.dark .review-directory::before {
+  background-color: #10172c;
+  background-image: var(--night-wallpaper);
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  color: var(--night-text);
+}
+
+body.honey-library.dark .review-home {
+  --hm-ink: var(--night-text);
+  --hm-muted: var(--night-muted);
+  --hm-glass: var(--night-panel);
+  --hm-line: var(--night-edge);
+  --hm-shadow: var(--night-shadow);
+  --yc-accent: var(--night-accent);
+}
+
+body.honey-library.dark .review-ai {
+  --ai-ink: var(--night-text);
+  --ai-muted: var(--night-muted);
+  --ai-glass: var(--night-panel);
+  --ai-card: var(--night-card);
+  --ai-line: var(--night-edge);
+}
+body.honey-library.dark .review-directory {
+  color-scheme: dark;
+  --dir-ink: var(--night-text);
+  --dir-quiet: var(--night-muted);
+  --dir-focus: var(--night-accent);
+  --dir-edge: var(--night-edge);
+  --dir-shadow: var(--night-shadow);
+}
+
+body.honey-library.dark :is(.review-home, .review-ai) .hm-brand,
+body.honey-library.dark .review-directory .dir-masthead h1,
+body.honey-library.dark .rv-results { color: var(--night-text); }
+
+body.honey-library.dark .review-ai .ai-main h1 {
+  color: var(--night-text);
+  text-shadow: none;
+}
+body.honey-library.dark .review-ai .ai-main :is(button,a):focus-visible {
+  outline-color: var(--night-accent);
+}
+
+body.honey-library.dark .review-home :is(.rv-tools, .rv-search, .hm-glass, .hm-workspace-card, .hm-task, .hm-other-tasks, .hm-area, .hm-back),
+body.honey-library.dark .review-ai .ai-panel,
+body.honey-library.dark .review-directory :is(.dir-brand, .rv-tools, .dir-rail, .dir-panel),
+body.honey-library.dark .honey-modes,
+body.honey-library.dark .rv-results {
+  background: var(--night-panel);
+  border-color: var(--night-edge);
+  box-shadow: var(--night-shadow);
+}
+
+body.honey-library.dark :is(.rv-search, .dir-search) input::placeholder,
+body.honey-library.dark :is(.rv-search, .dir-search) kbd,
+body.honey-library.dark .rv-result-text :is(span,code),
+body.honey-library.dark .rv-paste span,
+body.honey-library.dark .review-home .hm-workspace-info > small,
+body.honey-library.dark .review-ai .ai-secondary { color: var(--night-muted); }
+
+body.honey-library.dark .review-home :is(.hm-pin, .hm-quiet, .hm-inline, .hm-toggle.hm-selected, .hm-workspace-art),
+body.honey-library.dark .review-ai :is(.ai-pill, .ai-card),
+body.honey-library.dark .review-directory :is(.dir-search .rv-search, .dir-action, .rv-results .rv-secondary),
+body.honey-library.dark .rv-results .rv-secondary,
+body.honey-library.dark .rv-tools select option { background: var(--night-card); color: var(--night-text); }
+
+body.honey-library.dark .honey-modes { color: var(--night-muted); }
+body.honey-library.dark .honey-modes a[aria-current],
+body.honey-library.dark .review-home :is(.hm-task-open, .hm-toggle:not(.hm-selected)),
+body.honey-library.dark .review-ai :is(.ai-launch, .ai-copy),
+body.honey-library.dark .review-directory :is(.dir-scope.is-selected, .rv-save),
+body.honey-library.dark .rv-results :is(.rv-action, .rv-project),
+body.honey-library.dark .add-link-form footer .al-submit {
+  background: var(--night-accent);
+  color: var(--night-accent-ink);
+  box-shadow: none;
+}
+body.honey-library.dark .review-directory .dir-scope.is-selected .dir-numeral { color: inherit; }
+body.honey-library.dark .honey-modes a:not([aria-current]):hover,
+body.honey-library.dark .review-home :is(.hm-pin, .hm-quiet, .hm-inline, .hm-area, .hm-workspace-card):hover,
+body.honey-library.dark .review-ai :is(.ai-secondary, .ai-provider-name, .ai-pill):hover,
+body.honey-library.dark .review-directory :is(.dir-row, .dir-action, .dir-projects summary, .dir-scope:not(.is-selected)):hover,
+body.honey-library.dark .review-directory .rv-tools :is(a,button):not(.rv-save):hover {
+  background: var(--night-hover);
+}
+body.honey-library.dark .review-ai :is(.ai-launch, .ai-copy):hover,
+body.honey-library.dark .review-directory .rv-save:hover { background: #d3ddff; }
+
+body.honey-library.dark .review-directory :is(.dir-projects, .dir-search .rv-search, .dir-search kbd, .dir-filter .dir-scopes > [data-action=cat]),
+body.honey-library.dark .rv-results li+li { border-color: var(--night-edge); }
+body.honey-library.dark .review-directory .rv-results { box-shadow: none; background: transparent; }
+
+body.honey-library.dark .yc-sheet {
+  background: var(--night-panel);
+  border-color: var(--night-edge);
+  box-shadow: var(--yc-sheet-shadow);
+}
+body.honey-library.dark .service-inspector {
+  --svc-ink: var(--night-text);
+  --svc-quiet: var(--night-muted);
+  --svc-card: var(--night-card);
+  --svc-line: var(--night-edge);
+  --svc-selected: var(--night-accent);
+  --svc-selected-ink: var(--night-accent-ink);
+  --svc-wash: #242d46;
+  --svc-tone: #c9d4f3;
+  --svc-tone-ink: #18203a;
+}
+body.honey-library.dark .service-inspector[data-service-environment='Production'] { --svc-tone: #b1e3cc; --svc-wash: #1d383a; }
+body.honey-library.dark .service-inspector[data-service-environment='Lab'] { --svc-tone: #ddcaff; --svc-wash: #322c4b; }
+body.honey-library.dark .service-inspector[data-service-environment='Staging'] { --svc-tone: #f4d0a6; --svc-wash: #3a3038; }
+
+body.honey-library.dark .rv-environments .rv-env { color: var(--night-text); background: var(--night-card); border-color: var(--night-edge); }
+body.honey-library.dark .rv-environments .rv-env-prod { color: #b1e3cc; background: #1d383a; }
+body.honey-library.dark .rv-environments .rv-env-lab { color: #ddcaff; background: #322c4b; }
+body.honey-library.dark .rv-environments .rv-env-staging { color: #f4d0a6; background: #3a3038; }
